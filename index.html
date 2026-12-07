@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c1917">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<title>Golden Star POS</title>
+<style>
+:root{--bg:#f5f5f4;--card:#fff;--ink:#1c1917;--mute:#78716c;--line:#e7e5e4;--brand:#d97706;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--r:12px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent;font-size:16px;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+input,select,textarea{font:inherit;color:inherit;border:1px solid #d6d3d1;border-radius:10px;padding:10px 12px;background:#fff;width:100%;min-height:44px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);border-color:transparent}
+label{font-size:13px;font-weight:600;color:var(--mute);display:block;margin:10px 0 4px}
+h2{font-size:20px;margin:4px 0 12px}
+h3{font-size:16px;margin:18px 0 8px}
+header{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#1c1917;color:#fff;flex-wrap:wrap;flex:none}
+.brand{font-weight:800;white-space:nowrap;font-size:17px}
+.brand b{color:#fbbf24}
+nav{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none}
+nav button{background:transparent;color:#d6d3d1;border:0;padding:9px 12px;border-radius:8px;font-size:15px;font-weight:600;white-space:nowrap;position:relative}
+nav button.on{background:#44403c;color:#fff}
+.nb{position:absolute;top:2px;right:2px;background:var(--bad);color:#fff;font-size:11px;border-radius:99px;padding:0 5px;line-height:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.pchip{font-size:12px;padding:5px 9px;border-radius:99px;background:#44403c;color:#fff;border:0;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pchip.busy{background:#b45309}
+.dot{width:9px;height:9px;border-radius:50%;background:#a8a29e;flex:none}
+.dot.ok{background:#22c55e}.dot.wait{background:#f59e0b}.dot.bad{background:#ef4444}
+@media(max-width:720px){nav{order:3;flex-basis:100%}}
+main{flex:1;min-height:0;overflow:auto}
+.pad{padding:14px;max-width:1100px;margin:0 auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700;background:#e7e5e4;min-height:44px}
+.btn.pri{background:var(--ink);color:#fff}
+.btn.brand{background:var(--brand);color:#fff}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.bad{background:var(--bad);color:#fff}
+.btn.ghost{background:transparent;border:1px solid #d6d3d1}
+.btn.sm{padding:6px 10px;min-height:34px;font-size:14px}
+.btn.big{font-size:19px;padding:16px;width:100%}
+.btn:disabled{opacity:.4}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.mute{color:var(--mute)}
+.small{font-size:13px}
+.right{text-align:right}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:600px){.g2,.g3{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.4px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;color:#fff;background:var(--c,#78716c);white-space:nowrap}
+.tag.o{background:#fff;color:var(--c);border:1px solid var(--c)}
+/* SELL */
+.sell{display:grid;grid-template-columns:minmax(0,1fr) 410px;height:100%}
+.menu{display:flex;flex-direction:column;min-height:0}
+.chbar{display:flex;gap:6px;padding:10px 10px 6px;overflow-x:auto;flex:none}
+.ch{flex:1;min-width:104px;border:2px solid var(--c);color:var(--c);background:#fff;border-radius:12px;padding:11px 6px;font-weight:800;font-size:15px}
+.ch.on{background:var(--c);color:#fff}
+.tools{display:flex;gap:8px;padding:4px 10px 8px;flex:none}
+.tools input{min-height:40px;padding:8px 12px}
+.cats{display:flex;gap:6px;padding:0 10px 8px;overflow-x:auto;flex:none;scrollbar-width:none}
+.cat{border:1px solid #d6d3d1;background:#fff;border-radius:99px;padding:8px 14px;font-weight:700;white-space:nowrap;font-size:14px}
+.cat.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{flex:1;overflow:auto;padding:2px 10px 96px;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:9px;align-content:start}
+.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px;text-align:left;min-height:80px;display:flex;flex-direction:column;justify-content:space-between;font-size:15px;font-weight:700;position:relative;user-select:none}
+.tile:active{transform:scale(.97);background:#fafaf9}
+.tile .p{color:var(--mute);font-size:14px}
+.tile .q{position:absolute;top:6px;right:6px;background:var(--brand);color:#fff;border-radius:99px;font-size:12px;padding:1px 7px}
+.cart{background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.chead{padding:10px 12px;border-bottom:1px solid var(--line);flex:none}
+.cinfo{padding:8px 12px;border-bottom:1px solid var(--line);flex:none;display:grid;gap:6px}
+.cinfo input{min-height:40px;padding:8px 10px}
+.lines{flex:1;overflow:auto;padding:4px 0}
+.line{padding:8px 12px;border-bottom:1px solid #f5f5f4}
+.line .top{display:flex;gap:8px;align-items:center}
+.line .nm{flex:1;font-weight:700}
+.qbtn{width:36px;height:36px;border-radius:9px;border:1px solid #d6d3d1;background:#fff;font-weight:800;font-size:18px;flex:none}
+.opts{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.opt{border:1px solid #d6d3d1;background:#fff;border-radius:8px;padding:5px 9px;font-size:13px;font-weight:600}
+.opt.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.lnote{font-size:13px;color:#b45309;margin-top:4px}
+.wait{padding:8px 12px;border-top:1px solid var(--line);flex:none}
+.wbtn{border:1px solid #d6d3d1;background:#fff;border-radius:9px;padding:8px 0;font-weight:700;flex:1;min-width:44px}
+.wbtn.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.cfoot{padding:10px 12px;border-top:1px solid var(--line);flex:none}
+.tot{display:flex;justify-content:space-between;font-size:22px;font-weight:800;margin-bottom:8px}
+.cartbar{display:none}
+
+.closecart{display:none!important}
+.cartbar[hidden]{display:none!important}
+@media(max-width:600px){.chbar{flex-wrap:wrap;overflow:visible}.ch{min-width:calc(33.3% - 6px);padding:9px 4px;font-size:14px}}
+.custsug{border:1px solid var(--line);border-radius:10px;background:#fffbeb;padding:8px 10px;font-size:14px}
+@media(max-width:899px){
+ .sell{grid-template-columns:minmax(0,1fr)}
+ .cart{position:fixed;inset:0;z-index:40;transform:translateY(105%);transition:transform .2s;border:0}
+ .cart.open{transform:none}
+ .cartbar{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;background:var(--ink);color:#fff;border:0;border-radius:14px;padding:15px 18px;font-size:17px;font-weight:800;justify-content:space-between;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+ .closecart{display:inline-flex!important}
+}
+/* KITCHEN */
+.kds{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;padding:10px;align-content:start}
+.kcard{background:#fff;border-radius:12px;border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.kcard .kh{background:var(--c);color:#fff;padding:8px 12px;display:flex;justify-content:space-between;align-items:center}
+.kcard .kno{font-size:26px;font-weight:900}
+.kcard .kt{padding:6px 12px;font-weight:800;font-size:18px;display:flex;justify-content:space-between;border-bottom:1px solid var(--line)}
+.kcard.late .kt{background:#fee2e2;color:#b91c1c}
+.kcard.soon .kt{background:#fef3c7;color:#92400e}
+.kcard ul{list-style:none;margin:0;padding:8px 12px;flex:1}
+.kcard li{font-size:18px;font-weight:800;padding:3px 0}
+.kcard li .m{display:block;font-size:14px;font-weight:600;color:#57534e;padding-left:26px}
+.kcard li .nt{display:block;font-size:14px;font-weight:700;color:#b45309;padding-left:26px}
+.kcard .kb{padding:8px}
+.kempty{padding:60px 20px;text-align:center;color:var(--mute);font-size:18px}
+/* MODAL */
+.ov{position:fixed;inset:0;background:rgba(28,25,23,.5);z-index:100;display:flex;align-items:center;justify-content:center;padding:12px}
+.sheet{background:#fff;border-radius:16px;width:100%;max-width:560px;max-height:calc(100dvh - 24px);overflow:auto;padding:18px}
+.sheet.wide{max-width:820px}
+@media(max-width:600px){.ov{align-items:flex-end;padding:0}.sheet{border-radius:16px 16px 0 0;max-height:94dvh;padding-bottom:calc(18px + env(safe-area-inset-bottom))}}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.mhead h2{margin:0}
+.x{border:0;background:#f5f5f4;border-radius:99px;width:38px;height:38px;font-size:20px}
+.pay{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.pm{border:2px solid #d6d3d1;background:#fff;border-radius:12px;padding:16px 8px;font-weight:800;font-size:16px}
+.pm.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:10px auto}
+.keypad button{height:62px;border-radius:12px;border:1px solid #d6d3d1;background:#fff;font-size:24px;font-weight:700}
+.pinds{display:flex;justify-content:center;gap:12px;margin:10px 0}
+.pinds span{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}
+.pinds span.f{background:var(--ink)}
+.bigno{font-size:72px;font-weight:900;text-align:center;line-height:1}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.kpi div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi b{display:block;font-size:24px;margin-top:4px}
+.bar{height:16px;background:var(--brand);border-radius:4px;min-width:2px}
+.olist .orow{display:flex;gap:10px;align-items:center;padding:11px 12px;background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:7px;width:100%;text-align:left}
+.olist .ono{font-weight:900;font-size:20px;width:52px}
+.void{text-decoration:line-through;opacity:.55}
+.preview{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:#fffef7;border:1px dashed #d6d3d1;padding:12px;white-space:pre;overflow:auto;line-height:1.35;margin:8px 0}
+.preview .w2{font-size:20px;line-height:1.2}
+.preview .h2{font-size:12px;transform:scaleY(1.7);display:inline-block;margin:4px 0}
+.preview b{font-weight:800}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:200;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+.banner{background:#fef3c7;color:#78350f;padding:8px 12px;font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center;flex:none}
+.sw{display:flex;align-items:center;gap:10px;padding:8px 0}
+.sw input{width:24px;height:24px;min-height:0;flex:none}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{border:1px solid #d6d3d1;background:#fff;border-radius:99px;padding:8px 14px;font-weight:700}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Golden <b>Star</b> POS</div>
+  <nav id="nav"></nav>
+  <div class="chips" id="hchips"></div>
+</header>
+<div id="banner"></div>
+<main id="view"></main>
+<div id="modals"></div>
+<div id="toast"></div>
+<script>
+'use strict';
+const APP_VERSION = '1.3.0';
+const SLOTS = ['A', 'B', 'C', 'D'];
+
+/* ================= UTILITIES ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const money = c => (c < 0 ? '-$' : '$') + (Math.abs(c) / 100).toFixed(2);
+const toCents = v => { const n = parseFloat(String(v).replace(/[^0-9.\-]/g, '')); return isNaN(n) ? null : Math.round(n * 100); };
+const pad2 = n => String(n).padStart(2, '0');
+const dayKey = d => { d = new Date(d); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
+const today = () => dayKey(Date.now());
+const addDays = (k, n) => { const d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() + n); return dayKey(d); };
+const t12 = ts => new Date(ts).toLocaleTimeString('en-AU', {hour: 'numeric', minute: '2-digit'}).replace(/\s/g, ' ').toLowerCase();
+const dshort = ts => new Date(ts).toLocaleDateString('en-AU', {day: 'numeric', month: 'short'});
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const DEVICE_ID = lsGet('gs_dev', '') || (() => { const v = 'd' + Math.random().toString(36).slice(2, 8); lsSet('gs_dev', v); return v; })();
+function toast(msg, ms = 2200) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), ms); }
+function beep(times = 2) {
+  try {
+    const ac = beep.ac || (beep.ac = new (window.AudioContext || window.webkitAudioContext)());
+    for (let i = 0; i < times; i++) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(ac.destination);
+      const t0 = ac.currentTime + i * 0.3; g.gain.setValueAtTime(0.25, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.22);
+      o.start(t0); o.stop(t0 + 0.25);
+    }
+  } catch (e) {}
+}
+
+/* ================= STORAGE (IndexedDB) ================= */
+const DB = {
+  db: null,
+  open() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('goldenstar-pos', 1);
+      r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('kv'); const o = d.createObjectStore('orders', {keyPath: 'id'}); o.createIndex('day', 'day'); };
+      r.onsuccess = () => { this.db = r.result; res(); };
+      r.onerror = () => rej(r.error);
+    });
+  },
+  tx(store, mode, fn) {
+    return new Promise((res, rej) => {
+      const t = this.db.transaction(store, mode), s = t.objectStore(store); let out; const rq = fn(s);
+      if (rq) rq.onsuccess = () => out = rq.result;
+      t.oncomplete = () => res(out); t.onerror = () => rej(t.error);
+    });
+  },
+  get(k) { return this.tx('kv', 'readonly', s => s.get(k)); },
+  set(k, v) { return this.tx('kv', 'readwrite', s => s.put(v, k)); },
+  putOrder(o) { return this.tx('orders', 'readwrite', s => s.put(o)); },
+  putOrders(list) { return this.tx('orders', 'readwrite', s => { list.forEach(o => s.put(o)); }); },
+  getOrder(id) { return this.tx('orders', 'readonly', s => s.get(id)); },
+  ordersBetween(a, b) { return this.tx('orders', 'readonly', s => s.index('day').getAll(IDBKeyRange.bound(a, b))); },
+  allOrders() { return this.tx('orders', 'readonly', s => s.getAll()); },
+  clearAll() { return Promise.all([this.tx('orders', 'readwrite', s => s.clear()), this.tx('kv', 'readwrite', s => s.clear())]); }
+};
+
+/* ================= DEFAULT DATA ================= */
+const PAY = {card: 'Card (Square)', cash: 'Cash', unpaid: 'Pay at pickup', online: 'Paid online', platform: 'Paid via platform', other: 'Other'};
+function defaultStations() { return [{id: 'fryer', name: 'Fryer', short: 'FRYER'}, {id: 'griller', name: 'Griller', short: 'GRILL'}]; }
+const CAT_STATION = {fish: ['fryer'], chips: ['fryer'], sides: ['fryer'], packs: ['fryer'], burgers: ['griller']};
+function defaultShared() {
+  return {
+    store: {name: 'Golden Star Fish & Chips', address: 'Cheltenham VIC', phone: '', abn: '', footer: 'Thank you! See you again soon.'},
+    pin: '1234', cashRounding: true, busyExtra: 5, onTimeGrace: 2,
+    stations: defaultStations(),
+    channels: [
+      {id: 'instore', name: 'In-Store', short: 'IN-STORE', color: '#d97706', markup: 0, commission: 0, wait: 10, autoReceipt: false, pays: ['card', 'cash']},
+      {id: 'phone', name: 'Phone', short: 'PHONE', color: '#2563eb', markup: 0, commission: 0, wait: 20, autoReceipt: false, pays: ['unpaid', 'card', 'cash']},
+      {id: 'online', name: 'Square Online', short: 'SQUARE ONLINE', color: '#334155', markup: 0, commission: 0, wait: 20, autoReceipt: false, pays: ['online']},
+      {id: 'uber', name: 'Uber Eats', short: 'UBER EATS', color: '#06a05a', markup: 0, commission: 0, wait: 15, autoReceipt: false, pays: ['platform']},
+      {id: 'doordash', name: 'DoorDash', short: 'DOORDASH', color: '#eb1700', markup: 0, commission: 0, wait: 15, autoReceipt: false, pays: ['platform']}
+    ]
+  };
+}
+function defaultMenu() {
+  const mods = [
+    {id: 'cook', name: 'Cook', multi: false, required: true, options: [{name: 'Battered', price: 0}, {name: 'Grilled', price: 0, station: 'griller'}, {name: 'Crumbed', price: 50}]},
+    {id: 'size', name: 'Size', multi: false, required: true, options: [{name: 'Small', price: 0}, {name: 'Medium', price: 200}, {name: 'Large', price: 400}]},
+    {id: 'salt', name: 'Salt', multi: false, required: false, options: [{name: 'Chicken salt', price: 0}, {name: 'No salt', price: 0}]},
+    {id: 'dimsim', name: 'Style', multi: false, required: true, options: [{name: 'Fried', price: 0}, {name: 'Steamed', price: 0}]},
+    {id: 'sauce', name: 'Sauce', multi: true, required: false, options: [{name: 'Tartare', price: 100}, {name: 'Tomato', price: 100}, {name: 'Aioli', price: 150}, {name: 'Gravy', price: 200}]},
+    {id: 'extra', name: 'Extras', multi: true, required: false, options: [{name: 'Lemon', price: 0}, {name: 'Cheese', price: 100}, {name: 'Egg', price: 150}, {name: 'Bacon', price: 200}, {name: 'Pineapple', price: 100}]}
+  ];
+  const P = (name, cat, price, m = [], st) => ({id: uid() + Math.random().toString(36).slice(2, 4), name, cat, price, prices: {}, gst: true, active: true, mods: m, stations: st || CAT_STATION[cat.toLowerCase()] || []});
+  const products = [
+    P('Flake', 'Fish', 1200, ['cook', 'extra', 'sauce']), P('Barramundi', 'Fish', 1400, ['cook', 'extra', 'sauce']),
+    P('Whiting', 'Fish', 1300, ['cook', 'extra', 'sauce']), P('Hake', 'Fish', 1000, ['cook', 'extra', 'sauce']),
+    P('Chips', 'Chips', 500, ['size', 'salt']), P('Potato Cake', 'Sides', 180), P('Dim Sim', 'Sides', 180, ['dimsim']),
+    P('Calamari Ring', 'Sides', 120), P('Crab Stick', 'Sides', 200), P('Chiko Roll', 'Sides', 450), P('Pineapple Fritter', 'Sides', 300),
+    P('Fish Burger', 'Burgers', 1100, ['extra', 'sauce'], ['fryer', 'griller']), P('Chicken Burger', 'Burgers', 1100, ['extra', 'sauce']),
+    P('Beef Burger', 'Burgers', 1100, ['extra', 'sauce']), P('The Works Burger', 'Burgers', 1500, ['sauce']),
+    P('Fish & Chips Meal', 'Packs', 1600, ['cook', 'salt']), P('Family Pack', 'Packs', 4800, ['salt']),
+    P('Soft Drink Can', 'Drinks', 300), P('600ml Bottle', 'Drinks', 450), P('Water', 'Drinks', 300)
+  ];
+  return {products, cats: ['Fish', 'Chips', 'Sides', 'Burgers', 'Packs', 'Drinks'], mods};
+}
+function defaultLocal() {
+  return {
+    role: 'front', printers: {A: null, B: null, C: null, D: null}, assign: {A: ['receipt', 'fryer', 'griller'], B: [], C: [], D: []}, kdsStation: 'all', kitchenHere: true, printIncoming: false,
+    chunk: 100, delay: 20, useWWR: true, keepAwake: true, drawerKick: false, busy: false, lastBackup: 0,
+    sync: {url: '', anon: '', email: '', access: '', refresh: '', exp: 0, lastPull: '', lastKvPull: ''}
+  };
+}
+
+/* ================= STATE ================= */
+let S = {shared: null, products: [], cats: [], mods: [], local: null};
+const OM = new Map();          // recent orders (yesterday + today) in memory
+let DIRTY = new Set();         // order ids not yet synced
+let KVDIRTY = new Set();       // shared keys not yet synced
+let VIEW = 'sell';
+let unlockUntil = 0;
+const ch = id => S.shared.channels.find(c => c.id === id) || S.shared.channels[0];
+const modGroup = id => S.mods.find(m => m.id === id);
+const prod = id => S.products.find(p => p.id === id);
+const stations = () => (S.shared && S.shared.stations) || [];
+const stationById = id => stations().find(s => s.id === id);
+const stShort = id => (stationById(id) || {short: String(id).toUpperCase()}).short;
+function itemStations(i) {
+  const over = [...new Set(i.mods.map(m => { const g = modGroup(m.g); const o = g && g.options.find(x => x.name === m.name); return o && o.station; }).filter(Boolean))];
+  const p = prod(i.pid), base = p ? (p.stations || []) : [];
+  if (!over.length) return base.slice();
+  return p && p.mix ? [...new Set(base.concat(over))] : over;
+}
+// Pack contents: each part of a pack prints at its own station; a chosen option (e.g. "Fish 2: Grilled") can name it and move just that part.
+function resolveComp(l) {
+  const p = prod(l.pid); if (!p || !(p.components || []).length) return null;
+  const out = [];
+  for (const c of p.components) {
+    const g = c.g ? modGroup(c.g) : null, m = c.g ? l.mods.find(x => x.g === c.g) : null;
+    const opt = g && m ? g.options.find(o => o.name === m.name) : null;
+    const name = c.pick ? (m ? m.name : c.name) : c.name + (m ? ' - ' + m.name : '');
+    const st = opt && opt.station ? [opt.station] : (c.st || []).slice();
+    const ex = out.find(x => x.name === name && x.st.join() === st.join());
+    if (ex) ex.qty += c.qty; else out.push({qty: c.qty, name, st});
+  }
+  return out;
+}
+const compGroups = l => { const p = prod(l.pid); return [...new Set(((p && p.components) || []).map(c => c.g).filter(Boolean))]; };
+const itemComp = i => i.comp || resolveComp(i);
+const itemMods = i => { const cg = i.cg || compGroups(i); return i.mods.filter(m => !cg.includes(m.g)); };
+const stTag = st => st.filter(id => stationById(id)).length ? ' [' + st.filter(id => stationById(id)).map(stShort).join('/') + ']' : '';
+const lineSt = i => { const cp = itemComp(i); if (cp && cp.length) return [...new Set(cp.flatMap(c => c.st))].filter(id => stationById(id)); return (i.st || itemStations(i)).filter(id => stationById(id)); };
+function itemOps(i, ops, stId, tags) {
+  const cp = itemComp(i);
+  if (tags) ops.push({t: 'cols', l: i.qty + ' x ' + i.name, r: lineSt(i).map(stShort).join('/'), b: true, h: 2});
+  else ops.push({t: 'text', s: i.qty + ' x ' + i.name, b: true, w: 2, h: cp ? 1 : 2});
+  itemMods(i).forEach(m => ops.push(tags ? {t: 'text', s: '    - ' + m.name} : {t: 'text', s: '  - ' + m.name, b: true, h: 2}));
+  if (cp) cp.filter(c => !stId || c.st.includes(stId)).forEach(c => ops.push(tags ? {t: 'cols', l: '  > ' + c.qty * i.qty + ' ' + c.name, r: c.st.map(stShort).join('/'), b: true} : {t: 'text', s: '> ' + c.qty * i.qty + ' ' + c.name, b: true, w: 2, h: 2}));
+  if (i.note) ops.push(tags ? {t: 'text', s: '    ** ' + i.note, b: true} : {t: 'text', s: '** ' + i.note, b: true, w: 2});
+  if (!tags) ops.push({t: 'feed', n: 1});
+}
+function alsoList(o, stId) {
+  const out = [];
+  o.items.forEach(i => {
+    if (!lineSt(i).includes(stId)) { out.push(i.qty + ' x ' + i.name + stTag(lineSt(i))); return; }
+    const cp = itemComp(i); if (!cp) return;
+    const rest = cp.filter(c => !c.st.includes(stId) && c.st.some(id => stationById(id)));
+    if (rest.length) out.push(i.qty + ' x ' + i.name + ' - other parts' + stTag([...new Set(rest.flatMap(c => c.st))]));
+  });
+  return out;
+}
+function orderStations(o) { const set = new Set(); o.items.forEach(i => lineSt(i).forEach(x => set.add(x))); return stations().filter(s => set.has(s.id)).map(s => s.id); }
+function keyLabel(k) { return k === 'receipt' ? 'Receipts' : k === 'full' ? 'Full order' : (stationById(k) || {name: k}).name; }
+
+async function saveShared(key) { await DB.set(key, S[key]); KVDIRTY.add(key); await DB.set('kvdirty', [...KVDIRTY]); Sync.kick(); }
+async function saveLocal() { await DB.set('local', S.local); }
+
+/* ================= PRICING ================= */
+function chPrice(base, override, chId) {
+  if (override != null && override !== '') return override;
+  const c = ch(chId); if (!c.markup || !base) return base;
+  return Math.round(base * (1 + c.markup / 100) / 10) * 10;
+}
+const productPrice = (p, chId) => chPrice(p.price, p.prices && p.prices[chId], chId);
+const optPrice = (o, chId) => o.price ? chPrice(o.price, null, chId) : 0;
+function lineUnit(l, chId) { const p = prod(l.pid); const base = p ? productPrice(p, chId) : l.base; return base + l.mods.reduce((a, m) => a + optPrice(m, chId), 0); }
+function calcTotals(lines, chId, discount = 0) {
+  let sub = 0, taxable = 0;
+  lines.forEach(l => { const t = l.unit * l.qty; sub += t; if (l.gst !== false) taxable += t; });
+  const disc = Math.min(discount, sub); const total = sub - disc;
+  const gst = sub ? Math.round(taxable * (total / sub) / 11) : 0;
+  return {sub, disc, total, gst};
+}
+const cashRound = c => S.shared.cashRounding ? Math.round(c / 5) * 5 : c;
+
+/* ================= CART ================= */
+let cart = newCart('instore');
+function newCart(chId) { return {channel: chId, lines: [], name: '', phone: '', ref: '', note: '', discount: 0, wait: null, pickup: ''}; }
+function defaultMods(p) {
+  const out = [];
+  (p.mods || []).forEach(gid => { const g = modGroup(gid); if (g && g.required && !g.multi && g.options[0]) out.push({g: g.id, name: g.options[0].name, price: g.options[0].price}); });
+  return out;
+}
+function addToCart(pid, mods, qty = 1, note = '') {
+  const p = prod(pid); if (!p) return;
+  mods = mods || defaultMods(p);
+  const key = pid + '|' + mods.map(m => m.g + ':' + m.name).sort().join(',') + '|' + note;
+  const ex = cart.lines.find(l => l.key === key);
+  if (ex) ex.qty += qty; else cart.lines.push({id: uid(), key, pid, name: p.name, mods, qty, note, gst: p.gst !== false});
+  renderCart(); renderTilesQty();
+}
+function relineKey(l) { l.key = l.pid + '|' + l.mods.map(m => m.g + ':' + m.name).sort().join(',') + '|' + l.note; }
+function cartComputed() {
+  cart.lines.forEach(l => l.unit = lineUnit(l, cart.channel));
+  return calcTotals(cart.lines, cart.channel, cart.discount);
+}
+function waitFor(chId) { return ch(chId).wait + (S.local.busy ? S.shared.busyExtra : 0); }
+function cartDue(now = Date.now()) {
+  if (cart.pickup) { const [h, m] = cart.pickup.split(':').map(Number); const d = new Date(now); d.setHours(h, m, 0, 0); if (d.getTime() < now - 3600e3) d.setDate(d.getDate() + 1); return {due: d.getTime(), quote: Math.max(0, Math.round((d.getTime() - now) / 60000))}; }
+  const w = cart.wait != null ? cart.wait : waitFor(cart.channel);
+  return {due: now + w * 60000, quote: w};
+}
+
+/* ================= CUSTOMERS (from order history) ================= */
+const CUST = new Map(); // phone -> {name, phone, last: order}
+function indexCustomer(o) {
+  if (!o.phone || o.status === 'void') return;
+  const k = o.phone.replace(/\D/g, ''); if (k.length < 6) return;
+  const prev = CUST.get(k); if (!prev || prev.last.ts < o.ts) CUST.set(k, {name: o.name, phone: o.phone, last: o});
+}
+function findCustomers(q) {
+  q = q.replace(/\D/g, ''); if (q.length < 3) return [];
+  const out = []; for (const [k, v] of CUST) if (k.includes(q)) out.push(v);
+  return out.sort((a, b) => b.last.ts - a.last.ts).slice(0, 3);
+}
+
+/* ================= ORDERS ================= */
+async function nextOrderNo() {
+  const d = today(); let max = 0;
+  for (const o of OM.values()) if (o.day === d && o.no > max) max = o.no;
+  return max + 1;
+}
+async function saveOrder(o, {sync = true} = {}) {
+  o.updatedAt = Date.now(); o.dev = DEVICE_ID;
+  await DB.putOrder(o);
+  if (o.day >= addDays(today(), -1)) OM.set(o.id, o);
+  indexCustomer(o);
+  if (sync) { DIRTY.add(o.id); await DB.set('dirty', [...DIRTY]); Sync.kick(); }
+  renderBadges();
+  if (VIEW === 'kitchen') renderKitchen();
+}
+function orderLate(o) {
+  if (!o.dueTs) return null;
+  const end = o.readyTs || Date.now();
+  return Math.round((end - o.dueTs) / 60000);
+}
+function onTime(o) { const l = orderLate(o); return l == null ? null : l <= S.shared.onTimeGrace; }
+
+async function placeOrder(method, tendered) {
+  const tt = cartComputed(); const now = Date.now(); const {due, quote} = cartDue(now);
+  let total = tt.total, rounding = 0;
+  if (method === 'cash') { const r = cashRound(total); rounding = r - total; total = r; }
+  const o = {
+    id: uid(), no: await nextOrderNo(), day: today(), ts: now, channel: cart.channel,
+    items: cart.lines.map(l => ({pid: l.pid, name: l.name, qty: l.qty, unit: l.unit, mods: l.mods.map(m => ({g: m.g, name: m.name, price: optPrice(m, cart.channel)})), note: l.note, gst: l.gst, st: itemStations(l), comp: resolveComp(l), cg: compGroups(l)})),
+    sub: tt.sub, discount: tt.disc, rounding, total, gst: tt.gst,
+    pay: {method, tendered: tendered || null, change: method === 'cash' && tendered ? tendered - total : null, ts: method === 'unpaid' ? null : now},
+    status: method === 'unpaid' ? 'unpaid' : 'paid',
+    name: cart.name.trim(), phone: cart.phone.trim(), ref: cart.ref.trim(), note: cart.note.trim(),
+    quote, dueTs: due, pickup: cart.pickup || null, readyTs: null, collectedTs: null, printed: {}, stDone: {}
+  };
+  if (S.local.kitchenHere) await printTickets(o, {auto: true, nosave: true});
+  await saveOrder(o);
+  const c = ch(o.channel);
+  if (c.autoReceipt) printReceipt(o);
+  if (method === 'cash' && S.local.drawerKick) Printing.kick();
+  const keepCh = cart.channel; cart = newCart(keepCh);
+  renderSell(); closeCart();
+  showDone(o);
+}
+
+/* ================= ESC/POS RECEIPT BUILDER ================= */
+// ops: {t:'text', s, a:'l'|'c'|'r', b:bool, w:1|2, h:1|2} | {t:'cols', l, r, b, h} | {t:'line'} | {t:'feed', n} | {t:'cut'}
+const ascii = s => String(s ?? '').normalize('NFKD').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/[^\x20-\x7e]/g, '');
+function wrap(s, n) { s = ascii(s); const ind = (s.match(/^ +/) || [''])[0]; if (ind && ind.length < n - 4) return wrap(s.slice(ind.length), n - ind.length).map(x => ind + x); const out = []; let cur = ''; s.split(' ').forEach(w => { while (w.length > n) { if (cur) { out.push(cur); cur = ''; } out.push(w.slice(0, n)); w = w.slice(n); } if ((cur + (cur ? ' ' : '') + w).length > n) { out.push(cur); cur = w; } else cur += (cur ? ' ' : '') + w; }); if (cur || !out.length) out.push(cur); return out; }
+function colsLine(l, r, n) { l = ascii(l); r = ascii(r); const room = n - r.length - 1; const ls = wrap(l, Math.max(room, 8)); const out = ls.map((x, i) => i === ls.length - 1 ? x + ' '.repeat(Math.max(1, n - x.length - r.length)) + r : x); return out; }
+function opsToEscPos(ops, cols) {
+  const b = []; const P = (...x) => b.push(...x);
+  const txt = s => { for (const ch of ascii(s)) b.push(ch.charCodeAt(0)); b.push(0x0a); };
+  P(0x1b, 0x40, 0x1b, 0x74, 0x00);
+  for (const op of ops) {
+    if (op.t === 'text' || op.t === 'cols') {
+      const w = op.w || 1, h = op.h || 1, n = Math.floor(cols / w);
+      P(0x1b, 0x61, op.a === 'c' ? 1 : op.a === 'r' ? 2 : 0);
+      P(0x1b, 0x45, op.b ? 1 : 0); P(0x1d, 0x21, ((w - 1) << 4) | (h - 1));
+      (op.t === 'text' ? wrap(op.s, n) : colsLine(op.l, op.r, n)).forEach(txt);
+      P(0x1d, 0x21, 0, 0x1b, 0x45, 0, 0x1b, 0x61, 0);
+    } else if (op.t === 'line') { txt('-'.repeat(cols)); }
+    else if (op.t === 'feed') { P(0x1b, 0x64, op.n || 1); }
+    else if (op.t === 'cut') { P(0x1b, 0x64, 4, 0x1d, 0x56, 0x01); }
+  }
+  return new Uint8Array(b);
+}
+function opsToPreview(ops, cols) {
+  let h = '';
+  for (const op of ops) {
+    const w = op.w || 1, n = Math.floor(cols / w);
+    if (op.t === 'text' || op.t === 'cols') {
+      const lines = op.t === 'text' ? wrap(op.s, n) : colsLine(op.l, op.r, n);
+      lines.forEach(x => {
+        let s = x; if (op.a === 'c') s = ' '.repeat(Math.max(0, Math.floor((n - x.length) / 2))) + x; else if (op.a === 'r') s = x.padStart(n);
+        let e = esc(s); if (op.b) e = '<b>' + e + '</b>'; if (w === 2) e = '<span class="w2">' + e + '</span>'; else if (op.h === 2) e = '<span class="h2">' + e + '</span>';
+        h += e + '\n';
+      });
+    } else if (op.t === 'line') h += '-'.repeat(cols) + '\n';
+    else if (op.t === 'feed') h += '\n'.repeat(op.n || 1);
+    else if (op.t === 'cut') h += '\n' + '✂ '.repeat(Math.floor(cols / 2)) + '\n';
+  }
+  return h;
+}
+// Renders a ticket to a black & white PNG (576 dots = 80mm paper) for Star CloudPRNT printers.
+function opsToPng(ops, cols = 48) {
+  const W = 576, cw = W / cols, fs = 22, lh = 28;
+  const lines = [];
+  for (const op of ops) {
+    const w = op.w || 1, h = op.h || 1, n = Math.floor(cols / w);
+    if (op.t === 'text' || op.t === 'cols') {
+      (op.t === 'text' ? wrap(op.s, n) : colsLine(op.l, op.r, n)).forEach(x => {
+        let s = x; if (op.a === 'c') s = ' '.repeat(Math.max(0, Math.floor((n - x.length) / 2))) + x; else if (op.a === 'r') s = x.padStart(n);
+        lines.push({s, w, h, b: !!op.b});
+      });
+    } else if (op.t === 'line') lines.push({s: '-'.repeat(cols), w: 1, h: 1, b: false});
+    else if (op.t === 'feed') for (let i = 0; i < (op.n || 1); i++) lines.push({s: '', w: 1, h: 1});
+  }
+  const H = lines.reduce((a, l) => a + lh * l.h, 0) + 24;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.fillStyle = '#000'; x.textBaseline = 'top';
+  const font = b => (b ? 'bold ' : '') + fs + 'px "DejaVu Sans Mono", Menlo, Consolas, "Courier New", monospace';
+  let y = 8;
+  for (const l of lines) {
+    x.font = font(l.b); const adv = x.measureText('M').width || fs * 0.6;
+    x.setTransform((cw * l.w) / adv, 0, 0, l.h, 0, y); x.fillText(l.s, 0, 2);
+    if (l.b) x.fillText(l.s, 0.6, 2);
+    x.setTransform(1, 0, 0, 1, 0, 0); y += lh * l.h;
+  }
+  const img = x.getImageData(0, 0, W, H), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const v = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) < 170 ? 0 : 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+  x.putImageData(img, 0, 0);
+  return c.toDataURL('image/png').split(',')[1];
+}
+function fmtDT(ts) { const d = new Date(ts); return d.toLocaleDateString('en-AU') + ' ' + t12(ts); }
+function kitchenOps(o, label) {
+  const c = ch(o.channel); const ops = [];
+  ops.push({t: 'feed', n: 2});
+  if (label) ops.push({t: 'text', s: label, a: 'c', b: true, w: 2});
+  ops.push({t: 'text', s: '** FULL ORDER **', a: 'c', b: true, w: 2});
+  ops.push({t: 'text', s: c.short + ' #' + o.no + (o.name ? ' ' + o.name.toUpperCase() : ''), a: 'c', b: true, w: 2});
+  ops.push({t: 'cols', l: (o.pickup ? 'PICKUP ' : 'READY BY ') + t12(o.dueTs), r: (o.ref ? 'Ref ' + o.ref + '  ' : '') + 'Ordered ' + t12(o.ts), b: true});
+  if (o.phone) ops.push({t: 'text', s: 'Ph ' + o.phone, a: 'c'});
+  ops.push({t: 'line'});
+  o.items.forEach(i => itemOps(i, ops, null, true));
+  ops.push({t: 'line'});
+  if (o.note) ops.push({t: 'text', s: 'NOTE: ' + o.note, b: true});
+  ops.push({t: 'cols', l: 'Items: ' + o.items.reduce((a, i) => a + i.qty, 0), r: o.status === 'unpaid' ? 'UNPAID' : 'PAID', b: true});
+  ops.push({t: 'cut'});
+  return ops;
+}
+function stationOps(o, stId, label) {
+  const c = ch(o.channel), ops = [];
+  const mine = o.items.filter(i => lineSt(i).includes(stId)), others = o.items.filter(i => !lineSt(i).includes(stId));
+  ops.push({t: 'feed', n: 2});
+  if (label) ops.push({t: 'text', s: label, a: 'c', b: true, w: 2});
+  ops.push({t: 'text', s: '** ' + stShort(stId) + ' **', a: 'c', b: true, w: 2});
+  ops.push({t: 'text', s: c.short + ' #' + o.no + (o.name ? ' ' + o.name.toUpperCase() : ''), a: 'c', b: true, w: 2});
+  ops.push({t: 'cols', l: (o.pickup ? 'PICKUP ' : 'READY BY ') + t12(o.dueTs), r: (o.ref ? 'Ref ' + o.ref + '  ' : '') + 'Ordered ' + t12(o.ts), b: true});
+  ops.push({t: 'line'});
+  mine.forEach(i => itemOps(i, ops, stId, false));
+  ops.push({t: 'line'});
+  if (o.note) ops.push({t: 'text', s: 'NOTE: ' + o.note, b: true});
+  const also = alsoList(o, stId);
+  if (also.length) { ops.push({t: 'text', s: 'Also on this order:'}); also.forEach(x => ops.push({t: 'text', s: '  ' + x})); }
+  ops.push({t: 'cut'});
+  return ops;
+}
+function receiptOps(o) {
+  const st = S.shared.store, c = ch(o.channel), ops = [];
+  ops.push({t: 'text', s: st.name, a: 'c', b: true, w: 2, h: 2});
+  if (st.address) ops.push({t: 'text', s: st.address, a: 'c'});
+  if (st.phone) ops.push({t: 'text', s: 'Ph ' + st.phone, a: 'c'});
+  if (st.abn) ops.push({t: 'text', s: 'ABN ' + st.abn, a: 'c'});
+  ops.push({t: 'text', s: 'TAX INVOICE', a: 'c', b: true});
+  if (o.status === 'void') ops.push({t: 'text', s: '*** VOID ***', a: 'c', b: true, w: 2, h: 2});
+  ops.push({t: 'line'});
+  ops.push({t: 'cols', l: 'Order #' + o.no + '  ' + c.name, r: '', b: true});
+  ops.push({t: 'text', s: fmtDT(o.ts)});
+  if (o.ref) ops.push({t: 'text', s: 'Ref: ' + o.ref});
+  if (o.name) ops.push({t: 'text', s: 'Customer: ' + o.name});
+  ops.push({t: 'line'});
+  o.items.forEach(i => {
+    ops.push({t: 'cols', l: i.qty + ' x ' + i.name, r: money(i.unit * i.qty)});
+    itemMods(i).forEach(m => ops.push({t: 'text', s: '    ' + m.name + (m.price ? ' (+' + money(m.price) + ')' : '')}));
+    (itemComp(i) || []).forEach(c => ops.push({t: 'text', s: '    ' + c.qty * i.qty + ' ' + c.name}));
+    const cg = i.cg || compGroups(i); i.mods.filter(m => cg.includes(m.g) && m.price).forEach(m => ops.push({t: 'text', s: '    ' + ((modGroup(m.g) || {}).name || '') + ': ' + m.name + ' (+' + money(m.price) + ')'}));
+  });
+  ops.push({t: 'line'});
+  ops.push({t: 'cols', l: 'Subtotal', r: money(o.sub)});
+  if (o.discount) ops.push({t: 'cols', l: 'Discount', r: '-' + money(o.discount)});
+  if (o.rounding) ops.push({t: 'cols', l: 'Cash rounding', r: money(o.rounding)});
+  ops.push({t: 'cols', l: 'TOTAL', r: money(o.total), b: true, h: 2});
+  ops.push({t: 'cols', l: 'Includes GST', r: money(o.gst)});
+  ops.push({t: 'cols', l: 'Payment', r: PAY[o.pay.method] || o.pay.method});
+  if (o.pay.method === 'cash' && o.pay.tendered) { ops.push({t: 'cols', l: 'Tendered', r: money(o.pay.tendered)}); ops.push({t: 'cols', l: 'Change', r: money(o.pay.change)}); }
+  ops.push({t: 'line'});
+  if (st.footer) ops.push({t: 'text', s: st.footer, a: 'c'});
+  ops.push({t: 'cut'});
+  return ops;
+}
+function voidOps(o) {
+  return [{t: 'text', s: '*** VOID ***', a: 'c', b: true, w: 2, h: 2}, {t: 'text', s: ch(o.channel).short + '  #' + o.no, a: 'c', b: true, w: 2, h: 2},
+    {t: 'text', s: 'STOP - order cancelled', a: 'c', b: true}, {t: 'text', s: (o.voidReason || ''), a: 'c'}, {t: 'text', s: t12(Date.now()), a: 'c'}, {t: 'cut'}];
+}
+function testOps(slot) {
+  const p = S.local.printers[slot] || {}; const cols = p.cols || 48;
+  return [{t: 'text', s: 'TEST PRINT', a: 'c', b: true, w: 2, h: 2}, {t: 'text', s: 'Golden Star POS ' + APP_VERSION, a: 'c'},
+    {t: 'text', s: 'Printer ' + slot + ': ' + (p.name || ''), a: 'c'}, {t: 'text', s: fmtDT(Date.now()), a: 'c'}, {t: 'line'},
+    {t: 'text', s: '1234567890'.repeat(5).slice(0, cols)}, {t: 'text', s: 'Normal text'}, {t: 'text', s: 'Bold text', b: true},
+    {t: 'text', s: 'Tall text', h: 2, b: true}, {t: 'text', s: 'BIG', w: 2, h: 2, b: true}, {t: 'cols', l: 'Left', r: 'Right $9.99'},
+    {t: 'text', s: 'If the line of numbers fits on one line, the paper width setting is correct.', a: 'c'}, {t: 'cut'}];
+}
+
+/* ================= WEB BLUETOOTH PRINTERS ================= */
+const KNOWN_SERVICES = [
+  '000018f0-0000-1000-8000-00805f9b34fb', 'e7810a71-73ae-499d-8c15-faa9aef0c3f2', '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+  '0000ff00-0000-1000-8000-00805f9b34fb', '0000ffe0-0000-1000-8000-00805f9b34fb', '0000fee7-0000-1000-8000-00805f9b34fb',
+  '6e400001-b5a3-f393-e0a9-e50e24dcca9e', '0000ae30-0000-1000-8000-00805f9b34fb', '0000ff80-0000-1000-8000-00805f9b34fb'
+];
+class BlePrinter {
+  constructor(slot) { this.slot = slot; this.device = null; this.char = null; this.status = 'none'; this.queue = []; this.busy = false; this.manual = false; this.retry = 0; this.info = null; }
+  get cfg() { return S.local.printers[this.slot]; }
+  async pick() {
+    if (!navigator.bluetooth) throw new Error('This browser has no Web Bluetooth. Use Chrome on Android, or Bluefy on iPhone/iPad. The page must be opened over https://');
+    const dev = await navigator.bluetooth.requestDevice({acceptAllDevices: true, optionalServices: KNOWN_SERVICES});
+    this.attach(dev); this.manual = false;
+    await this.open();
+    S.local.printers[this.slot] = Object.assign({cols: 48}, this.cfg || {}, {id: dev.id, name: dev.name || 'Printer', service: this.info.service, char: this.info.char});
+    await saveLocal();
+  }
+  attach(dev) {
+    if (this.device === dev) return;
+    this.device = dev;
+    dev.addEventListener('gattserverdisconnected', () => this.onDisconnect());
+  }
+  async open() {
+    this.setStatus('connecting');
+    const server = await withTimeout(this.device.gatt.connect(), 12000, 'Connection timed out');
+    const report = []; let best = null;
+    const services = await server.getPrimaryServices();
+    for (const s of services) {
+      let chars = []; try { chars = await s.getCharacteristics(); } catch (e) {}
+      for (const c of chars) {
+        const p = c.properties; report.push({service: s.uuid, char: c.uuid, write: p.write, wwr: p.writeWithoutResponse, notify: p.notify});
+        if ((p.write || p.writeWithoutResponse) && (!best || (this.cfg && this.cfg.char === c.uuid))) best = c;
+      }
+    }
+    this.info = {services: report, service: best ? best.service.uuid : null, char: best ? best.uuid : null};
+    if (!best) { this.setStatus('bad'); try { this.device.gatt.disconnect(); } catch (e) {} const err = new Error('No printable BLE channel found. This printer is not compatible with Web Bluetooth.'); err.report = report; throw err; }
+    this.char = best; this.retry = 0; this.setStatus('ok');
+    this.pump();
+  }
+  onDisconnect() {
+    this.char = null;
+    if (this.manual) { this.setStatus('off'); return; }
+    this.setStatus('reconnecting'); this.reconnect();
+  }
+  async reconnect() {
+    if (this.reconnecting || !this.device || this.manual) return; this.reconnecting = true;
+    while (!this.char && !this.manual) {
+      const wait = [1, 2, 3, 5, 8, 13, 20, 30][Math.min(this.retry, 7)] * 1000; this.retry++;
+      await sleep(wait);
+      try { await this.open(); } catch (e) { this.setStatus('reconnecting'); }
+    }
+    this.reconnecting = false;
+  }
+  async disconnect() { this.manual = true; this.queue = []; try { this.device && this.device.gatt.disconnect(); } catch (e) {} this.char = null; this.setStatus('off'); }
+  async forget() { await this.disconnect(); this.device = null; S.local.printers[this.slot] = null; await saveLocal(); this.setStatus('none'); }
+  setStatus(s) { this.status = s; renderHeaderChips(); if (VIEW === 'settings') updatePrinterCards(); }
+  print(bytes, label) { this.queue.push({bytes, label}); this.pump(); if (!this.char) toast('Printer ' + this.slot + ' offline - job queued (' + this.queue.length + ')'); }
+  async pump() {
+    if (this.busy || !this.char) return; this.busy = true;
+    try {
+      while (this.queue.length && this.char) {
+        const job = this.queue[0];
+        await this.write(job.bytes);
+        this.queue.shift();
+      }
+    } catch (e) {
+      console.warn('print failed', e); this.char = null;
+      if (!this.manual) { this.setStatus('reconnecting'); this.reconnect(); }
+    }
+    this.busy = false; renderHeaderChips();
+  }
+  async write(bytes) {
+    const size = Math.max(20, S.local.chunk | 0), delay = Math.max(0, S.local.delay | 0), c = this.char;
+    const wwr = S.local.useWWR && c.properties.writeWithoutResponse;
+    for (let i = 0; i < bytes.length; i += size) {
+      const part = bytes.slice(i, i + size);
+      if (wwr && c.writeValueWithoutResponse) await c.writeValueWithoutResponse(part);
+      else if (c.writeValueWithResponse) await c.writeValueWithResponse(part);
+      else await c.writeValue(part);
+      if (delay) await sleep(delay);
+    }
+  }
+}
+function withTimeout(p, ms, msg) { return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(msg)), ms))]); }
+const Printing = {
+  A: new BlePrinter('A'), B: new BlePrinter('B'), C: new BlePrinter('C'), D: new BlePrinter('D'),
+  slotsFor(key) { return SLOTS.filter(sl => S.local.printers[sl] && (S.local.assign[sl] || []).includes(key)); },
+  forKey(key) { const sl = this.slotsFor(key)[0]; return sl ? this[sl] : null; },
+  kitchenPrinters() { const set = new Set(); ['full', ...stations().map(x => x.id)].forEach(k => this.slotsFor(k).forEach(sl => set.add(sl))); return [...set].map(sl => this[sl]); },
+  forRole(role) { return role === 'receipt' ? this.forKey('receipt') : (this.kitchenPrinters()[0] || null); },
+  sendTo(p, ops, label) { const cols = (S.local.printers[p.slot] || {}).cols || 48; p.print(opsToEscPos(ops, cols), label); },
+  sendKey(key, ops, label) {
+    let n = 0; const p = this.forKey(key);
+    if (p) { this.sendTo(p, ops, label); n++; }
+    Cloud.forKey(key).forEach(c => { Cloud.enqueue(c, ops, label); n++; });
+    return n;
+  },
+  send(role, ops, label) {
+    if (this.sendKey(role === 'receipt' ? 'receipt' : 'full', ops, label)) return true;
+    previewModal(ops, label + ' (no printer connected - preview)'); return false;
+  },
+  kick() { const p = this.forKey('receipt'); if (p) p.print(new Uint8Array([0x1b, 0x70, 0x00, 0x19, 0xfa]), 'drawer'); },
+  async restore() {
+    if (!navigator.bluetooth || !navigator.bluetooth.getDevices) return;
+    try {
+      const devs = await navigator.bluetooth.getDevices();
+      for (const slot of SLOTS) {
+        const cfg = S.local.printers[slot]; if (!cfg) continue;
+        const d = devs.find(x => x.id === cfg.id); if (!d) continue;
+        const p = this[slot]; p.attach(d); p.manual = false;
+        p.open().catch(() => { p.setStatus('reconnecting'); p.reconnect(); });
+      }
+    } catch (e) {}
+  }
+};
+let CLOUDQ = [];
+const Cloud = {
+  status: {}, lastStatus: 0,
+  printers() { return (S.shared && S.shared.cloudPrinters) || []; },
+  forKey(key) { return this.printers().filter(p => (p.assign || []).includes(key)); },
+  online(p) { const s = this.status[p.token]; return !!(s && s.last_seen && Date.now() - new Date(s.last_seen).getTime() < 30000); },
+  url(token) { return Sync.base() + '/functions/v1/cloudprnt/' + token; },
+  async enqueue(p, ops, label) {
+    CLOUDQ.push({printer: p.token, label, data: opsToPng(ops), at: Date.now()});
+    await DB.set('cloudq', CLOUDQ); renderHeaderChips();
+    if (!Sync.enabled()) toast('Network printer needs Sync - Settings → Sync devices', 4000); else Sync.kick();
+  },
+  async add(name) {
+    const a = new Uint8Array(18); crypto.getRandomValues(a);
+    const token = Array.from(a, b => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'[b % 56]).join('');
+    await Sync.req('cloud_printers', {method: 'POST', headers: {Prefer: 'return=minimal'}, body: JSON.stringify([{token, name}])});
+    S.shared.cloudPrinters = this.printers().concat([{token, name, assign: this.printers().length ? [] : ['receipt', ...stations().map(x => x.id)]}]);
+    await saveShared('shared'); return token;
+  },
+  async remove(token) {
+    try { await Sync.req('cloud_printers?token=eq.' + token, {method: 'DELETE', headers: {Prefer: 'return=minimal'}}); } catch (e) {}
+    S.shared.cloudPrinters = this.printers().filter(p => p.token !== token); await saveShared('shared');
+  },
+  async refresh() {
+    if (!this.printers().length || !Sync.enabled()) return;
+    const rows = await Sync.req('cloud_printers?select=token,last_seen,status,mac');
+    (rows || []).forEach(r => this.status[r.token] = r); this.lastStatus = Date.now();
+    renderHeaderChips(); if (VIEW === 'settings' && sTab === 'printers') updateCloudCards();
+  }
+};
+// Prints the full-order ticket and one ticket per station (Fryer, Griller...) on whichever printers this device has assigned.
+async function printTickets(o, {auto = false, nosave = false} = {}) {
+  o.printed = o.printed || {}; let any = false, changed = false;
+  const keys = ['full', ...orderStations(o)];
+  for (const key of keys) {
+    if (auto && (o.printed[key] || (key === 'full' && o.kPrinted))) continue;
+    const n = Printing.sendKey(key, key === 'full' ? kitchenOps(o, auto ? '' : 'REPRINT') : stationOps(o, key, auto ? '' : 'REPRINT'), keyLabel(key) + ' #' + o.no);
+    if (!n) continue;
+    any = true; if (!o.printed[key]) { o.printed[key] = true; changed = true; }
+  }
+  if (!any && !auto) previewModal(keys.flatMap(k => k === 'full' ? kitchenOps(o) : stationOps(o, k)), 'Kitchen tickets #' + o.no + ' (no printer assigned - preview)');
+  if (changed && !nosave) await saveOrder(o);
+}
+function printReceipt(o) { Printing.send('receipt', receiptOps(o), 'Receipt #' + o.no); }
+
+/* ================= CLOUD SYNC (Supabase REST) ================= */
+const Sync = {
+  status: 'off', timer: null, running: false, err: '',
+  get cfg() { return S.local.sync; },
+  enabled() { return !!(this.cfg.url && this.cfg.anon && this.cfg.refresh); },
+  base() { return this.cfg.url.replace(/\/+$/, ''); },
+  async auth(email, password) {
+    const r = await fetch(this.base() + '/auth/v1/token?grant_type=password', {method: 'POST', headers: {apikey: this.cfg.anon, 'Content-Type': 'application/json'}, body: JSON.stringify({email, password})});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error_description || j.msg || j.message || ('Sign-in failed (' + r.status + ')'));
+    this.setTokens(j); this.cfg.email = email; await saveLocal();
+  },
+  setTokens(j) { this.cfg.access = j.access_token; this.cfg.refresh = j.refresh_token; this.cfg.exp = Date.now() + (j.expires_in || 3600) * 1000; },
+  async token() {
+    if (this.cfg.access && Date.now() < this.cfg.exp - 60000) return this.cfg.access;
+    const r = await fetch(this.base() + '/auth/v1/token?grant_type=refresh_token', {method: 'POST', headers: {apikey: this.cfg.anon, 'Content-Type': 'application/json'}, body: JSON.stringify({refresh_token: this.cfg.refresh})});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { if (r.status === 400 || r.status === 401) { this.cfg.refresh = ''; await saveLocal(); } throw new Error('Session expired - sign in again in Settings'); }
+    this.setTokens(j); await saveLocal(); return this.cfg.access;
+  },
+  async req(path, opts = {}) {
+    const tok = await this.token();
+    const r = await fetch(this.base() + '/rest/v1/' + path, Object.assign({}, opts, {headers: Object.assign({apikey: this.cfg.anon, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json'}, opts.headers || {})}));
+    if (!r.ok) { const t = await r.text(); throw new Error('Sync ' + r.status + ': ' + t.slice(0, 160)); }
+    return r.status === 204 || r.status === 201 ? null : r.json();
+  },
+  start() { clearInterval(this.timer); if (!this.enabled()) { this.setStatus('off'); return; } this.timer = setInterval(() => this.tick(), 3000); this.tick(); },
+  kick() { if (this.enabled()) setTimeout(() => this.tick(), 50); },
+  setStatus(s, err = '') { this.status = s; this.err = err; renderHeaderChips(); },
+  async tick() {
+    if (this.running || !this.enabled()) return;
+    if (!navigator.onLine) { this.setStatus('offline'); return; }
+    this.running = true;
+    try {
+      // push orders
+      if (DIRTY.size) {
+        const ids = [...DIRTY].slice(0, 200); const rows = [];
+        for (const id of ids) { const o = OM.get(id) || await DB.getOrder(id); if (o) rows.push({id: o.id, day: o.day, data: o}); }
+        if (rows.length) await this.req('orders?on_conflict=id', {method: 'POST', headers: {Prefer: 'resolution=merge-duplicates,return=minimal'}, body: JSON.stringify(rows)});
+        ids.forEach(id => DIRTY.delete(id)); await DB.set('dirty', [...DIRTY]);
+      }
+      // push shared settings/menu
+      if (KVDIRTY.size) {
+        const keys = [...KVDIRTY]; const rows = keys.map(k => ({key: k, data: S[k]}));
+        await this.req('kv?on_conflict=owner,key', {method: 'POST', headers: {Prefer: 'resolution=merge-duplicates,return=minimal'}, body: JSON.stringify(rows)});
+        keys.forEach(k => KVDIRTY.delete(k)); await DB.set('kvdirty', [...KVDIRTY]);
+      }
+      // push network-printer jobs
+      if (CLOUDQ.length) {
+        const batch = CLOUDQ.slice(0, 20);
+        await this.req('print_jobs', {method: 'POST', headers: {Prefer: 'return=minimal'}, body: JSON.stringify(batch.map(j => ({printer: j.printer, label: j.label, data: j.data})))});
+        CLOUDQ.splice(0, batch.length); await DB.set('cloudq', CLOUDQ); renderHeaderChips();
+      }
+      if (Cloud.printers().length && Date.now() - Cloud.lastStatus > (VIEW === 'settings' ? 4000 : 15000)) Cloud.refresh().catch(() => {});
+      // pull orders (with 15s overlap to never miss a late commit)
+      const since = this.cfg.lastPull ? new Date(new Date(this.cfg.lastPull).getTime() - 15000).toISOString() : new Date(Date.now() - 2 * 86400e3).toISOString();
+      const rows = await this.req('orders?select=id,data,updated_at&updated_at=gt.' + encodeURIComponent(since) + '&order=updated_at.asc&limit=1000');
+      let changed = false, fresh = [];
+      for (const r of rows) {
+        const remote = r.data; const local = OM.get(r.id) || await DB.getOrder(r.id);
+        if (local && local.updatedAt >= remote.updatedAt) { if (!this.cfg.lastPull || r.updated_at > this.cfg.lastPull) this.cfg.lastPull = r.updated_at; continue; }
+        const merged = local && DIRTY.has(r.id) ? mergeOrder(local, remote) : remote;
+        await DB.putOrder(merged); if (merged.day >= addDays(today(), -1)) OM.set(merged.id, merged); indexCustomer(merged);
+        if (!local && merged.dev !== DEVICE_ID) fresh.push(merged);
+        changed = true;
+        if (!this.cfg.lastPull || r.updated_at > this.cfg.lastPull) this.cfg.lastPull = r.updated_at;
+      }
+      // pull shared menu/settings
+      const ksince = this.cfg.lastKvPull || '1970-01-01T00:00:00Z';
+      const krows = await this.req('kv?select=key,data,updated_at&updated_at=gt.' + encodeURIComponent(ksince) + '&order=updated_at.asc');
+      for (const r of krows) {
+        if (['shared', 'products', 'cats', 'mods'].includes(r.key) && !KVDIRTY.has(r.key)) { S[r.key] = r.data; await DB.set(r.key, r.data); changed = true; }
+        if (r.updated_at > (this.cfg.lastKvPull || '')) this.cfg.lastKvPull = r.updated_at;
+      }
+      if (changed) await migrate();
+      await saveLocal();
+      this.setStatus('ok');
+      if (changed) onRemoteChange(fresh);
+    } catch (e) { this.setStatus('error', e.message); console.warn(e); }
+    this.running = false;
+  }
+};
+function mergeOrder(local, remote) {
+  const m = Object.assign({}, remote, local);
+  m.readyTs = local.readyTs || remote.readyTs; m.collectedTs = local.collectedTs || remote.collectedTs; m.kPrinted = local.kPrinted || remote.kPrinted; m.printed = Object.assign({}, remote.printed, local.printed); m.stDone = Object.assign({}, remote.stDone, local.stDone);
+  if (remote.status === 'void' || local.status === 'void') { const v = local.status === 'void' ? local : remote; m.status = 'void'; m.voidReason = v.voidReason; m.voidTs = v.voidTs; }
+  else if (remote.status === 'paid' && local.status === 'unpaid') { m.status = 'paid'; m.pay = remote.pay; m.total = remote.total; m.rounding = remote.rounding; }
+  return m;
+}
+function onRemoteChange(fresh) {
+  const d = today(); const incoming = fresh.filter(o => o.day === d && o.status !== 'void' && !o.readyTs);
+  if (incoming.length && (VIEW === 'kitchen' || S.local.role === 'kitchen')) beep(3);
+  if (S.local.printIncoming) incoming.forEach(o => printTickets(o, {auto: true}));
+  renderBadges();
+  if (VIEW === 'kitchen') renderKitchen(); else if (VIEW === 'orders') renderOrders(); else if (VIEW === 'sell') { renderMenu(); renderCart(); }
+}
+
+/* ================= MODALS ================= */
+const modalStack = [];
+function modal(html, cls = '') {
+  const ov = document.createElement('div'); ov.className = 'ov';
+  ov.innerHTML = '<div class="sheet ' + cls + '">' + html + '</div>';
+  ov.addEventListener('click', e => { if (e.target === ov) closeModal(); });
+  $('#modals').appendChild(ov); modalStack.push(ov); return ov.firstChild;
+}
+function closeModal() { const m = modalStack.pop(); if (m) { if (m._onclose) m._onclose(); m.remove(); } }
+function mhead(t) { return '<div class="mhead"><h2>' + t + '</h2><button class="x" data-act="close">×</button></div>'; }
+function confirmBox(msg, okText = 'OK', danger = false) {
+  return new Promise(res => {
+    const s = modal(mhead('Please confirm') + '<p>' + msg + '</p><div class="row" style="justify-content:flex-end"><button class="btn" data-r="0">Cancel</button><button class="btn ' + (danger ? 'bad' : 'pri') + '" data-r="1">' + okText + '</button></div>');
+    s.parentNode._onclose = () => res(false);
+    s.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { s.parentNode._onclose = null; closeModal(); res(b.dataset.r === '1'); });
+  });
+}
+function askPin(title = 'Manager PIN') {
+  if (Date.now() < unlockUntil) return Promise.resolve(true);
+  return new Promise(res => {
+    let v = '';
+    const s = modal(mhead(title) + '<div class="pinds">' + '<span></span>'.repeat(4) + '</div><div class="keypad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 'C', 0, '⌫'].map(k => '<button data-k="' + k + '">' + k + '</button>').join('') + '</div><p class="mute small" style="text-align:center">Unlocks for 10 minutes</p>');
+    s.parentNode._onclose = () => res(false);
+    const draw = () => s.querySelectorAll('.pinds span').forEach((x, i) => x.classList.toggle('f', i < v.length));
+    s.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+      const k = b.dataset.k; if (k === 'C') v = ''; else if (k === '⌫') v = v.slice(0, -1); else if (v.length < 4) v += k;
+      draw();
+      if (v.length === 4) {
+        if (v === String(S.shared.pin)) { unlockUntil = Date.now() + 600000; s.parentNode._onclose = null; closeModal(); res(true); renderHeaderChips(); }
+        else { setTimeout(() => { v = ''; draw(); toast('Wrong PIN'); }, 150); }
+      }
+    });
+  });
+}
+function previewModal(ops, title) {
+  const cols = 48;
+  modal(mhead(esc(title)) + '<div class="preview">' + opsToPreview(ops, cols) + '</div><p class="mute small">Connect a Bluetooth printer in Settings → Printers to print for real.</p>');
+}
+
+/* ================= HEADER / NAV ================= */
+const VIEWS = [['sell', 'Sell'], ['kitchen', 'Kitchen'], ['orders', 'Orders'], ['reports', 'Reports'], ['products', 'Menu'], ['settings', 'Settings']];
+function renderNav() {
+  $('#nav').innerHTML = VIEWS.map(([k, n]) => '<button data-act="go" data-v="' + k + '" class="' + (VIEW === k ? 'on' : '') + '">' + n + '<span class="nb" id="nb-' + k + '" hidden></span></button>').join('');
+  renderBadges();
+}
+function renderBadges() {
+  const d = today(); let unpaid = 0, active = 0;
+  for (const o of OM.values()) { if (o.day !== d || o.status === 'void') continue; if (o.status === 'unpaid') unpaid++; if (!o.readyTs) active++; }
+  const set = (k, n) => { const e = $('#nb-' + k); if (e) { e.hidden = !n; e.textContent = n; } };
+  set('orders', unpaid); set('kitchen', active);
+}
+function renderHeaderChips() {
+  const dot = s => s === 'ok' ? 'ok' : (s === 'connecting' || s === 'reconnecting') ? 'wait' : s === 'bad' ? 'bad' : '';
+  let h = '';
+  if (S.local.busy) h += '<button class="pchip busy" data-act="busy">BUSY +' + S.shared.busyExtra + 'm</button>';
+  SLOTS.forEach(sl => {
+    const cfg = S.local.printers[sl]; if (!cfg) return; const p = Printing[sl];
+    const role = (S.local.assign[sl] || []).map(k => k === 'receipt' ? 'Receipt' : k === 'full' ? 'Kitchen' : (stationById(k) || {name: k}).name).join('+') || sl;
+    const label = p.status === 'ok' ? role : (p.device ? role + (p.status === 'reconnecting' ? ' …' : ' off') : 'Tap: ' + role);
+    h += '<button class="pchip" data-act="pconnect" data-slot="' + sl + '"><span class="dot ' + dot(p.status) + '"></span>' + label + (p.queue.length ? ' (' + p.queue.length + ')' : '') + '</button>';
+  });
+  Cloud.printers().forEach(cp => {
+    const known = !!Cloud.status[cp.token], on = Cloud.online(cp);
+    const role = (cp.assign || []).map(k => k === 'receipt' ? 'Receipt' : k === 'full' ? 'Kitchen' : (stationById(k) || {name: k}).name).join('+') || cp.name;
+    const q = CLOUDQ.filter(j => j.printer === cp.token).length;
+    h += '<button class="pchip" data-act="go" data-v="settings"><span class="dot ' + (on ? 'ok' : known ? 'bad' : '') + '"></span>☁ ' + esc(role) + (q ? ' (' + q + ')' : '') + '</button>';
+  });
+  if (Sync.enabled() || Sync.status !== 'off') {
+    const sd = Sync.status === 'ok' ? 'ok' : Sync.status === 'offline' ? 'wait' : Sync.status === 'error' ? 'bad' : '';
+    h += '<button class="pchip" data-act="go" data-v="settings"><span class="dot ' + sd + '"></span>Sync</button>';
+  }
+  if (Date.now() < unlockUntil) h += '<button class="pchip" data-act="lock">🔓 Lock</button>';
+  $('#hchips').innerHTML = h;
+}
+function go(v) {
+  VIEW = v; renderNav();
+  ({sell: renderSell, kitchen: renderKitchen, orders: renderOrders, reports: renderReports, products: renderProducts, settings: renderSettings})[v]();
+}
+
+/* ================= SELL VIEW ================= */
+let curCat = null, search = '';
+function renderSell() {
+  if (!curCat || !S.cats.includes(curCat)) curCat = S.cats[0];
+  $('#view').innerHTML = '<div class="sell"><div class="menu"><div class="chbar" id="chbar"></div><div class="tools"><input id="search" placeholder="Search menu… (Enter adds first match)" autocomplete="off" value="' + esc(search) + '"><button class="btn ' + (S.local.busy ? 'brand' : 'ghost') + '" data-act="busy" style="white-space:nowrap">' + (S.local.busy ? 'Busy ON' : 'Busy mode') + '</button></div><div class="cats" id="cats"></div><div class="grid" id="grid"></div></div><aside class="cart" id="cart"></aside></div><button class="cartbar" id="cartbar" data-act="opencart"></button>';
+  const si = $('#search');
+  si.oninput = () => { search = si.value; renderMenu(); };
+  si.onkeydown = e => { if (e.key === 'Enter') { const t = $('#grid .tile'); if (t) { addToCart(t.dataset.pid); si.value = ''; search = ''; renderMenu(); } } };
+  renderMenu(); renderCart();
+}
+function renderMenu() {
+  if (!$('#grid')) return;
+  $('#chbar').innerHTML = S.shared.channels.map(c => '<button class="ch ' + (cart.channel === c.id ? 'on' : '') + '" style="--c:' + c.color + '" data-act="setch" data-ch="' + c.id + '">' + esc(c.name) + '</button>').join('');
+  $('#cats').innerHTML = search ? '<span class="mute small" style="padding:8px">Searching all categories</span>' : S.cats.map(c => '<button class="cat ' + (c === curCat ? 'on' : '') + '" data-act="cat" data-cat="' + esc(c) + '">' + esc(c) + '</button>').join('');
+  const q = search.trim().toLowerCase();
+  const list = S.products.filter(p => p.active !== false && (q ? p.name.toLowerCase().includes(q) : p.cat === curCat));
+  $('#grid').innerHTML = list.map(p => '<button class="tile" data-act="add" data-pid="' + p.id + '"><span>' + esc(p.name) + '</span><span class="p">' + money(productPrice(p, cart.channel)) + ((p.mods || []).length ? ' ⋯' : '') + '</span></button>').join('') || '<p class="mute">No items</p>';
+  renderTilesQty();
+}
+function renderTilesQty() {
+  document.querySelectorAll('#grid .tile').forEach(t => {
+    const n = cart.lines.filter(l => l.pid === t.dataset.pid).reduce((a, l) => a + l.qty, 0);
+    let b = t.querySelector('.q'); if (n) { if (!b) { b = document.createElement('span'); b.className = 'q'; t.appendChild(b); } b.textContent = n; } else if (b) b.remove();
+  });
+}
+function renderCart() {
+  const el = $('#cart'); if (!el) return;
+  const c = ch(cart.channel), tt = cartComputed(), n = cart.lines.reduce((a, l) => a + l.qty, 0);
+  const isPhone = c.id === 'phone', needRef = ['online', 'uber', 'doordash'].includes(c.id);
+  const {due, quote} = cartDue();
+  let info = '';
+  if (isPhone || needRef) {
+    info = '<div class="cinfo">' + (needRef ? '<input id="f-ref" placeholder="' + esc(c.name) + ' order code" value="' + esc(cart.ref) + '">' : '') +
+      '<div class="row" style="flex-wrap:nowrap"><input id="f-phone" inputmode="tel" placeholder="Phone" value="' + esc(cart.phone) + '"><input id="f-name" placeholder="Name" value="' + esc(cart.name) + '"></div><div id="custsug"></div></div>';
+  } else {
+    info = '<div class="cinfo"><input id="f-name" placeholder="Customer name (optional - prints on kitchen tickets)" value="' + esc(cart.name) + '" autocomplete="off"></div>';
+  }
+  const waits = [10, 15, 20, 25, 30];
+  const wsel = cart.pickup ? null : (cart.wait != null ? cart.wait : waitFor(cart.channel));
+  el.innerHTML = '<div class="chead row"><span class="tag" style="--c:' + c.color + '">' + esc(c.name) + '</span><b class="grow">' + n + ' item' + (n === 1 ? '' : 's') + '</b>' +
+    (cart.lines.length ? '<button class="btn sm ghost" data-act="clearcart">Clear</button>' : '') + '<button class="btn sm closecart" data-act="closecart">Close</button></div>' + info +
+    '<div class="lines">' + (cart.lines.map(l => lineHtml(l)).join('') || '<p class="mute" style="padding:20px;text-align:center">Tap items to add</p>') + '</div>' +
+    '<div class="wait"><div class="row small" style="justify-content:space-between;margin-bottom:6px"><b>Ready in</b><span class="mute">Ready by <b style="color:var(--ink)">' + t12(due) + '</b>' + (S.local.busy ? ' · busy +' + S.shared.busyExtra : '') + '</span></div>' +
+    '<div class="row" style="gap:5px;flex-wrap:nowrap">' + waits.map(w => '<button class="wbtn ' + (wsel === w ? 'on' : '') + '" data-act="wait" data-w="' + w + '">' + w + '</button>').join('') +
+    '<input id="f-pickup" type="time" value="' + esc(cart.pickup) + '" style="flex:1.6;min-height:38px;padding:4px 6px" title="Pickup time"></div>' +
+    (wsel != null && !waits.includes(wsel) ? '<div class="small mute" style="margin-top:4px">Custom wait: ' + wsel + ' min</div>' : '') + '</div>' +
+    '<div class="cfoot">' + (cart.discount ? '<div class="row small" style="justify-content:space-between"><span>Discount</span><span>-' + money(tt.disc) + '</span></div>' : '') +
+    '<div class="tot"><span>Total</span><span>' + money(tt.total) + '</span></div>' +
+    '<div class="row" style="flex-wrap:nowrap"><button class="btn ghost" data-act="cartmore">Note / Discount</button><button class="btn brand grow" style="font-size:18px" data-act="pay" ' + (cart.lines.length ? '' : 'disabled') + '>Charge ' + money(tt.total) + '</button></div></div>';
+  const bind = (id, k) => { const i = $('#' + id); if (i) i.oninput = () => { cart[k] = i.value; if (k === 'phone') showCustSug(); if (k === 'pickup') { renderCart(); } }; };
+  bind('f-ref', 'ref'); bind('f-phone', 'phone'); bind('f-name', 'name');
+  const pk = $('#f-pickup'); pk.onchange = () => { cart.pickup = pk.value; cart.wait = null; renderCart(); };
+  if (isPhone || needRef) showCustSug();
+  const bar = $('#cartbar'); if (bar) { bar.hidden = !cart.lines.length; bar.innerHTML = '<span>View order · ' + n + '</span><span>' + money(tt.total) + '</span>'; }
+}
+function lineHtml(l) {
+  const p = prod(l.pid); let opts = '';
+  const singles = p ? (p.mods || []).map(modGroup).filter(g => g && !g.multi) : [];
+  if (singles.length > 2) {
+    const fam = {}; singles.forEach(g => { const m = l.mods.find(x => x.g === g.id); if (!m) return; const f = g.name.replace(/\s*\d+$/, ''); (fam[f] = fam[f] || {})[m.name] = (fam[f][m.name] || 0) + 1; });
+    opts = '<button class="opt on" data-act="lmore" data-l="' + l.id + '">✎ ' + esc(Object.entries(fam).map(([f, v]) => f + ': ' + Object.entries(v).map(([n, k]) => (k > 1 ? k + ' ' : '') + n).join(', ')).join(' · ')) + '</button>';
+  } else if (p) (p.mods || []).forEach(gid => {
+    const g = modGroup(gid); if (!g || g.multi) return;
+    opts += g.options.map((o, i) => { const on = l.mods.some(m => m.g === g.id && m.name === o.name); return '<button class="opt ' + (on ? 'on' : '') + '" data-act="lopt" data-l="' + l.id + '" data-g="' + g.id + '" data-i="' + i + '">' + esc(o.name) + (o.price ? ' +' + money(optPrice(o, cart.channel)) : '') + '</button>'; }).join('');
+  });
+  const multi = l.mods.filter(m => { const g = modGroup(m.g); return g && g.multi; }).map(m => m.name);
+  const hasMulti = p && (p.mods || []).some(g => (modGroup(g) || {}).multi);
+  return '<div class="line"><div class="top"><button class="qbtn" data-act="qty" data-l="' + l.id + '" data-d="-1">−</button><b style="min-width:22px;text-align:center">' + l.qty + '</b><button class="qbtn" data-act="qty" data-l="' + l.id + '" data-d="1">+</button>' +
+    '<span class="nm">' + esc(l.name) + '</span><span>' + money(l.unit * l.qty) + '</span></div>' +
+    ((opts || hasMulti) ? '<div class="opts">' + opts + (hasMulti ? '<button class="opt" data-act="lmore" data-l="' + l.id + '">' + (multi.length ? '+ ' + esc(multi.join(', ')) : '+ Extras/Sauce') + '</button>' : '') + '<button class="opt" data-act="lnote" data-l="' + l.id + '">✎ Note</button></div>' : '<div class="opts"><button class="opt" data-act="lnote" data-l="' + l.id + '">✎ Note</button></div>') +
+    (l.note ? '<div class="lnote">** ' + esc(l.note) + '</div>' : '') + '</div>';
+}
+function showCustSug() {
+  const box = $('#custsug'); if (!box) return;
+  const list = findCustomers(cart.phone);
+  box.innerHTML = list.map(c => '<div class="custsug row" style="margin-top:4px"><div class="grow"><b>' + esc(c.name || 'No name') + '</b> · ' + esc(c.phone) + '<div class="small mute">Last: ' + esc(c.last.items.map(i => i.qty + '× ' + i.name).join(', ')).slice(0, 80) + ' (' + dshort(c.last.ts) + ')</div></div>' +
+    '<button class="btn sm pri" data-act="usecust" data-ph="' + esc(c.phone) + '">Use</button><button class="btn sm brand" data-act="repeat" data-ph="' + esc(c.phone) + '">Repeat</button></div>').join('');
+}
+function openCart() { $('#cart') && $('#cart').classList.add('open'); }
+function closeCart() { $('#cart') && $('#cart').classList.remove('open'); }
+function openOptions(l) {
+  const p = prod(l.pid); if (!p) return;
+  let sel = l.mods.map(m => Object.assign({}, m));
+  const draw = s => {
+    s.querySelector('#og').innerHTML = (p.mods || []).map(gid => { const g = modGroup(gid); if (!g) return ''; return '<h3>' + esc(g.name) + (g.required ? ' <span class="mute small">required</span>' : '') + (g.multi ? ' <span class="mute small">choose any</span>' : '') + '</h3><div class="opts">' +
+      g.options.map((o, i) => '<button class="opt ' + (sel.some(m => m.g === g.id && m.name === o.name) ? 'on' : '') + '" style="font-size:16px;padding:10px 14px" data-og="' + g.id + '" data-oi="' + i + '">' + esc(o.name) + (o.price ? ' +' + money(optPrice(o, cart.channel)) : '') + '</button>').join('') + '</div>'; }).join('');
+    s.querySelectorAll('[data-og]').forEach(b => b.onclick = () => {
+      const g = modGroup(b.dataset.og), o = g.options[+b.dataset.oi]; const has = sel.findIndex(m => m.g === g.id && m.name === o.name);
+      if (g.multi) { if (has >= 0) sel.splice(has, 1); else sel.push({g: g.id, name: o.name, price: o.price}); }
+      else { if (has >= 0 && !g.required) sel.splice(has, 1); else { sel = sel.filter(m => m.g !== g.id); sel.push({g: g.id, name: o.name, price: o.price}); } }
+      draw(s);
+    });
+  };
+  const s = modal(mhead(esc(p.name)) + '<div id="og"></div><label>Note for kitchen</label><input id="onote" value="' + esc(l.note) + '" placeholder="e.g. extra crispy"><div class="row" style="margin-top:14px"><button class="btn big pri" id="osave">Done</button></div>');
+  draw(s);
+  s.querySelector('#osave').onclick = () => { l.mods = sel; l.note = s.querySelector('#onote').value.trim(); relineKey(l); closeModal(); renderCart(); };
+}
+function cartMore() {
+  const s = modal(mhead('Order note & discount') + '<label>Order note (prints on kitchen ticket)</label><input id="cn" value="' + esc(cart.note) + '"><label>Discount $</label><input id="cd" inputmode="decimal" value="' + (cart.discount ? (cart.discount / 100).toFixed(2) : '') + '"><div class="row" style="margin-top:6px">' +
+    [10, 20].map(p => '<button class="btn sm ghost" data-pc="' + p + '">' + p + '% off</button>').join('') + '</div><label>Custom wait (minutes)</label><input id="cw" inputmode="numeric" value="' + (cart.wait != null ? cart.wait : '') + '" placeholder="default ' + waitFor(cart.channel) + '"><div class="row" style="margin-top:14px"><button class="btn big pri" id="cs">Save</button></div>');
+  s.querySelectorAll('[data-pc]').forEach(b => b.onclick = () => { const t = calcTotals(cart.lines, cart.channel, 0); s.querySelector('#cd').value = (Math.round(t.sub * b.dataset.pc / 100) / 100).toFixed(2); });
+  s.querySelector('#cs').onclick = () => {
+    cart.note = s.querySelector('#cn').value.trim(); cart.discount = Math.max(0, toCents(s.querySelector('#cd').value) || 0);
+    const w = parseInt(s.querySelector('#cw').value); if (!isNaN(w) && w >= 0) { cart.wait = w; cart.pickup = ''; }
+    closeModal(); renderCart();
+  };
+}
+function openPay() {
+  const c = ch(cart.channel), tt = cartComputed();
+  if (!cart.lines.length) return;
+  if (c.id === 'phone' && !cart.name.trim() && !cart.phone.trim()) { toast('Add a name or phone for phone orders'); openCart(); $('#f-phone') && $('#f-phone').focus(); return; }
+  let method = c.pays[0], tendered = null;
+  const s = modal(mhead('Charge ' + money(tt.total)) + '<div class="pay" id="pms"></div><div id="cashbox"></div><button class="btn big ok" id="paygo" style="margin-top:14px">Confirm</button>');
+  const draw = () => {
+    s.querySelector('#pms').innerHTML = c.pays.map(m => '<button class="pm ' + (m === method ? 'on' : '') + '" data-pm="' + m + '">' + PAY[m] + '</button>').join('');
+    s.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { method = b.dataset.pm; tendered = null; draw(); });
+    const cb = s.querySelector('#cashbox');
+    if (method === 'cash') {
+      const due = cashRound(tt.total); const notes = [...new Set([due, Math.ceil(due / 500) * 500, Math.ceil(due / 1000) * 1000, Math.ceil(due / 2000) * 2000, 5000, 10000].filter(x => x >= due))].sort((a, b) => a - b).slice(0, 5);
+      cb.innerHTML = '<h3>Cash due ' + money(due) + (due !== tt.total ? ' <span class="mute small">(rounded)</span>' : '') + '</h3><div class="row">' + notes.map(n => '<button class="btn ' + (tendered === n ? 'pri' : 'ghost') + '" data-tn="' + n + '">' + (n === due ? 'Exact' : money(n)) + '</button>').join('') +
+        '</div><label>Cash received</label><input id="tin" inputmode="decimal" value="' + (tendered ? (tendered / 100).toFixed(2) : '') + '"><div class="bigno" style="font-size:34px;margin-top:10px" id="chg">' + (tendered ? 'Change ' + money(tendered - due) : '') + '</div>';
+      cb.querySelectorAll('[data-tn]').forEach(b => b.onclick = () => { tendered = +b.dataset.tn; draw(); });
+      const ti = cb.querySelector('#tin'); ti.oninput = () => { tendered = toCents(ti.value); cb.querySelector('#chg').textContent = tendered && tendered >= due ? 'Change ' + money(tendered - due) : ''; };
+    } else cb.innerHTML = method === 'card' ? '<p class="mute">Take the card payment on the Square terminal first, then confirm.</p>' : method === 'unpaid' ? '<p class="mute">Customer pays when they pick up. Find it later in Orders → Take payment.</p>' : '';
+  };
+  draw();
+  s.querySelector('#paygo').onclick = async e => {
+    if (method === 'cash' && tendered && tendered < cashRound(tt.total)) { toast('Cash received is less than total'); return; }
+    e.target.disabled = true; closeModal(); await placeOrder(method, tendered);
+  };
+}
+function showDone(o) {
+  const s = modal('<div style="text-align:center"><div class="mute">Order placed · ' + esc(ch(o.channel).name) + '</div><div class="bigno" style="margin:8px 0">#' + o.no + '</div><div style="font-size:18px">Ready by <b>' + t12(o.dueTs) + '</b> (' + o.quote + ' min)</div>' +
+    (o.pay.method === 'cash' && o.pay.change != null ? '<div class="bigno" style="font-size:40px;margin-top:12px;color:var(--ok)">Change ' + money(o.pay.change) + '</div>' : '') +
+    (o.status === 'unpaid' ? '<p><span class="tag" style="--c:#dc2626">UNPAID - pay at pickup</span></p>' : '') +
+    '<div class="row" style="margin-top:18px;justify-content:center"><button class="btn" id="d-r">Print receipt</button><button class="btn" id="d-k">Reprint kitchen</button></div><button class="btn big pri" style="margin-top:10px" data-act="close">New order</button></div>');
+  s.querySelector('#d-r').onclick = () => printReceipt(o);
+  s.querySelector('#d-k').onclick = () => printTickets(o);
+  clearTimeout(showDone._t); showDone._t = setTimeout(() => { if (modalStack.length && modalStack[modalStack.length - 1].contains(s)) closeModal(); }, 12000);
+}
+
+/* ================= KITCHEN VIEW ================= */
+let kTimer = null, kShowDone = false;
+function renderKitchen() {
+  clearInterval(kTimer);
+  const d = today(), now = Date.now(), G = S.shared.onTimeGrace;
+  let stv = S.local.kdsStation || 'all'; if (stv !== 'all' && !stationById(stv)) stv = 'all';
+  const all = [...OM.values()].filter(o => o.day === d && o.status !== 'void');
+  const isDone = o => stv === 'all' ? !!o.readyTs : !!(o.readyTs || (o.stDone || {})[stv]);
+  const doneAt = o => stv === 'all' ? o.readyTs : ((o.stDone || {})[stv] || o.readyTs);
+  const mine = all.filter(o => stv === 'all' || orderStations(o).includes(stv));
+  const active = mine.filter(o => !isDone(o)).sort((a, b) => a.dueTs - b.dueTs);
+  const done = mine.filter(isDone).sort((a, b) => doneAt(b) - doneAt(a)).slice(0, 12);
+  const count = id => all.filter(o => !o.readyTs && (id === 'all' || (orderStations(o).includes(id) && !(o.stDone || {})[id]))).length;
+  const itemLi = i => '<li>' + i.qty + ' × ' + esc(i.name) + (stv === 'all' && lineSt(i).length ? ' <span class="tag o" style="--c:#57534e;font-size:11px">' + esc(lineSt(i).map(stShort).join('/')) + '</span>' : '') + itemMods(i).map(m => '<span class="m">' + esc(m.name) + '</span>').join('') +
+    (itemComp(i) || []).filter(c => stv === 'all' || c.st.includes(stv)).map(c => '<span class="m" style="color:#1c1917;font-weight:800">› ' + c.qty * i.qty + ' ' + esc(c.name) + (stv === 'all' ? esc(stTag(c.st)) : '') + '</span>').join('') + (i.note ? '<span class="nt">** ' + esc(i.note) + '</span>' : '') + '</li>';
+  const card = o => {
+    const c = ch(o.channel), mins = Math.round((o.dueTs - now) / 60000), dn = isDone(o), late = mins < 0, soon = !late && mins <= 2;
+    const lateBy = dn ? Math.round((doneAt(o) - o.dueTs) / 60000) : 0;
+    const tl = dn ? (lateBy <= G ? '✓ On time' : '+' + lateBy + ' min late') : late ? '+' + (-mins) + ' min LATE' : mins + ' min left';
+    const items = stv === 'all' ? o.items : o.items.filter(i => lineSt(i).includes(stv));
+    const others = stv === 'all' ? [] : alsoList(o, stv);
+    const sts = orderStations(o);
+    const stBadges = stv === 'all' && sts.length ? '<div style="padding:6px 12px 0" class="opts">' + sts.map(id => { const t = (o.stDone || {})[id]; return '<span class="tag ' + (t ? '' : 'o') + '" style="--c:' + (t ? '#16a34a' : '#78716c') + '">' + esc(stShort(id)) + (t ? ' ✓ ' + t12(t) : ' cooking') + '</span>'; }).join('') + '</div>' : '';
+    return '<div class="kcard ' + (dn ? '' : late ? 'late' : soon ? 'soon' : '') + '"><div class="kh" style="--c:' + c.color + '"><span class="kno">#' + o.no + '</span><span style="text-align:right;font-weight:700">' + esc(c.name) + (o.ref ? '<br><small>' + esc(o.ref) + '</small>' : '') + '</span></div>' +
+      '<div class="kt"><span>' + (o.pickup ? 'Pickup ' : 'Due ') + t12(o.dueTs) + '</span><span>' + tl + '</span></div>' + stBadges +
+      (o.name ? '<div style="padding:4px 12px;font-weight:700">' + esc(o.name) + (o.status === 'unpaid' ? ' <span class="tag" style="--c:#dc2626">UNPAID</span>' : '') + '</div>' : '') +
+      '<ul>' + items.map(itemLi).join('') + '</ul>' +
+      (others.length ? '<div class="small mute" style="padding:0 12px 6px">Also: ' + esc(others.join(', ')) + '</div>' : '') +
+      (o.note ? '<div style="padding:0 12px 6px;color:#b45309;font-weight:700">NOTE: ' + esc(o.note) + '</div>' : '') +
+      '<div class="kb">' + (dn ? '<button class="btn big ghost" data-act="kundo" data-id="' + o.id + '">Undo (done ' + t12(doneAt(o)) + ')</button>' : '<button class="btn big ok" data-act="kdone" data-id="' + o.id + '">' + (stv === 'all' ? 'DONE' : esc(stShort(stv)) + ' DONE') + '</button>') + '</div></div>';
+  };
+  const tabs = stations().length ? '<div class="tabs" style="padding:10px 10px 0;margin:0">' + [['all', 'All orders']].concat(stations().map(x => [x.id, x.name])).map(([id, n]) => '<button class="' + (stv === id ? 'on' : '') + '" data-act="kst" data-st="' + id + '">' + esc(n) + ' (' + count(id) + ')</button>').join('') + '</div>' : '';
+  $('#view').innerHTML = tabs + '<div class="row" style="padding:10px 10px 0"><b style="font-size:18px">' + active.length + ' to cook' + (stv !== 'all' ? ' · ' + esc(stationById(stv).name) : '') + '</b><span class="grow"></span><button class="btn sm ' + (S.local.busy ? 'brand' : 'ghost') + '" data-act="busy">' + (S.local.busy ? 'Busy ON +' + S.shared.busyExtra + 'm' : 'Busy mode') + '</button><button class="btn sm ghost" data-act="kshow">' + (kShowDone ? 'Hide done' : 'Show done (' + done.length + ')') + '</button></div>' +
+    '<div class="kds">' + (active.map(card).join('') || '<div class="kempty">All caught up ✓</div>') + '</div>' +
+    (kShowDone && done.length ? '<h3 style="padding:0 10px">Recently done</h3><div class="kds">' + done.map(card).join('') + '</div>' : '');
+  kTimer = setInterval(() => { if (VIEW === 'kitchen' && !modalStack.length) renderKitchen(); else clearInterval(kTimer); }, 20000);
+}
+async function kitchenDone(o) {
+  const stv = S.local.kdsStation || 'all', now = Date.now(); o.stDone = o.stDone || {};
+  if (stv === 'all' || !stationById(stv)) { orderStations(o).forEach(id => { if (!o.stDone[id]) o.stDone[id] = now; }); o.readyTs = now; }
+  else { o.stDone[stv] = now; if (orderStations(o).every(id => o.stDone[id])) o.readyTs = now; }
+  await saveOrder(o);
+  const l = Math.round(((stv === 'all' ? o.readyTs : o.stDone[stv]) - o.dueTs) / 60000);
+  toast('#' + o.no + (stv === 'all' ? ' ready ' : ' ' + stShort(stv) + ' done ') + (l <= S.shared.onTimeGrace ? '✓ on time' : '(+' + l + ' min late)') + (o.readyTs && stv !== 'all' ? ' · order complete' : ''));
+}
+async function kitchenUndo(o) {
+  const stv = S.local.kdsStation || 'all';
+  if (stv === 'all') o.stDone = {}; else if (o.stDone) delete o.stDone[stv];
+  o.readyTs = null; await saveOrder(o);
+}
+
+/* ================= ORDERS VIEW ================= */
+let oDay = null, oFilter = 'all', oSearch = '';
+async function renderOrders() {
+  if (!oDay) oDay = today();
+  const list = (oDay >= addDays(today(), -1) ? [...OM.values()].filter(o => o.day === oDay) : await DB.ordersBetween(oDay, oDay)).sort((a, b) => b.ts - a.ts);
+  const q = oSearch.trim().toLowerCase();
+  const shown = list.filter(o => (oFilter === 'all' || (oFilter === 'unpaid' ? o.status === 'unpaid' : oFilter === 'void' ? o.status === 'void' : oFilter === 'cooking' ? (!o.readyTs && o.status !== 'void') : o.channel === oFilter)) &&
+    (!q || String(o.no) === q || (o.name || '').toLowerCase().includes(q) || (o.phone || '').replace(/\D/g, '').includes(q.replace(/\D/g, '') || '~') || (o.ref || '').toLowerCase().includes(q)));
+  const f = [['all', 'All'], ['cooking', 'Cooking'], ['unpaid', 'Unpaid'], ['void', 'Void']].concat(S.shared.channels.map(c => [c.id, c.name]));
+  $('#view').innerHTML = '<div class="pad"><div class="row" style="margin-bottom:10px"><input type="date" id="od" value="' + oDay + '" style="max-width:180px"><input id="os" placeholder="Search no., name, phone, ref" value="' + esc(oSearch) + '" class="grow" style="min-width:160px"></div>' +
+    '<div class="tabs">' + f.map(([k, n]) => '<button class="' + (oFilter === k ? 'on' : '') + '" data-act="ofilter" data-f="' + k + '">' + esc(n) + '</button>').join('') + '</div>' +
+    '<div class="olist">' + (shown.map(o => {
+      const c = ch(o.channel), l = orderLate(o);
+      const timing = o.status === 'void' ? '' : o.readyTs ? (l <= S.shared.onTimeGrace ? '<span style="color:var(--ok)">Ready ' + t12(o.readyTs) + ' ✓</span>' : '<span style="color:var(--bad)">Ready ' + t12(o.readyTs) + ' +' + l + 'm</span>') : '<span style="color:#b45309">Cooking · due ' + t12(o.dueTs) + '</span>';
+      return '<button class="orow ' + (o.status === 'void' ? 'void' : '') + '" data-act="oopen" data-id="' + o.id + '"><span class="ono">#' + o.no + '</span><span class="grow"><span class="tag" style="--c:' + c.color + '">' + esc(c.name) + '</span> ' + esc([o.name, o.ref].filter(Boolean).join(' · ')) + '<div class="small mute">' + t12(o.ts) + ' · ' + o.items.reduce((a, i) => a + i.qty, 0) + ' items · ' + timing + '</div></span><span class="right"><b>' + money(o.total) + '</b><div class="small">' +
+        (o.status === 'void' ? 'VOID' : o.status === 'unpaid' ? '<span class="tag" style="--c:#dc2626">UNPAID</span>' : esc(PAY[o.pay.method])) + '</div></span></button>';
+    }).join('') || '<p class="mute">No orders</p>') + '</div></div>';
+  $('#od').onchange = e => { oDay = e.target.value || today(); renderOrders(); };
+  const os = $('#os'); os.oninput = () => { oSearch = os.value; clearTimeout(os._t); os._t = setTimeout(() => { renderOrders().then(() => { const n = $('#os'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }); }, 250); };
+}
+async function openOrder(id) {
+  const o = OM.get(id) || await DB.getOrder(id); if (!o) return;
+  const c = ch(o.channel), l = orderLate(o);
+  const s = modal(mhead('Order #' + o.no) + '<div class="row"><span class="tag" style="--c:' + c.color + '">' + esc(c.name) + '</span><span class="mute">' + fmtDT(o.ts) + '</span>' + (o.status === 'void' ? '<span class="tag" style="--c:#dc2626">VOID</span>' : o.status === 'unpaid' ? '<span class="tag" style="--c:#dc2626">UNPAID</span>' : '') + '</div>' +
+    ((o.name || o.phone || o.ref) ? '<p><b>' + esc(o.name) + '</b> ' + esc(o.phone) + (o.ref ? ' · Ref ' + esc(o.ref) : '') + '</p>' : '') +
+    '<table>' + o.items.map(i => '<tr><td>' + i.qty + ' × ' + esc(i.name) + (i.mods.length ? '<div class="small mute">' + esc(i.mods.map(m => m.name).join(', ')) + '</div>' : '') + (i.note ? '<div class="small" style="color:#b45309">** ' + esc(i.note) + '</div>' : '') + '</td><td class="n">' + money(i.unit * i.qty) + '</td></tr>').join('') +
+    (o.discount ? '<tr><td>Discount</td><td class="n">-' + money(o.discount) + '</td></tr>' : '') + (o.rounding ? '<tr><td>Cash rounding</td><td class="n">' + money(o.rounding) + '</td></tr>' : '') +
+    '<tr><td><b>Total</b> <span class="small mute">incl. GST ' + money(o.gst) + '</span></td><td class="n"><b>' + money(o.total) + '</b></td></tr></table>' +
+    '<p class="small">Payment: <b>' + esc(PAY[o.pay.method]) + '</b>' + (o.pay.change != null ? ' · change ' + money(o.pay.change) : '') + '<br>Quoted ' + o.quote + ' min · due ' + t12(o.dueTs) + (o.readyTs ? ' · ready ' + t12(o.readyTs) + ' <b style="color:' + (l <= S.shared.onTimeGrace ? 'var(--ok)' : 'var(--bad)') + '">(' + (l <= S.shared.onTimeGrace ? 'on time' : '+' + l + ' min late') + ')</b>' : ' · not ready yet') +
+    (o.note ? '<br>Note: ' + esc(o.note) : '') + (o.status === 'void' ? '<br><b>Void reason:</b> ' + esc(o.voidReason) : '') + '</p>' +
+    '<div class="row">' + (o.status === 'unpaid' ? '<button class="btn ok" id="o-pay">Take payment</button>' : '') + (o.status !== 'void' && !o.readyTs ? '<button class="btn ok" id="o-ready">Mark ready</button>' : '') +
+    '<button class="btn" id="o-r">Print receipt</button><button class="btn" id="o-k">Reprint kitchen</button><button class="btn" id="o-copy">Copy to new order</button>' + (o.status !== 'void' ? '<button class="btn bad" id="o-void">Void</button>' : '') + '</div>', 'wide');
+  const on = (id, fn) => { const b = s.querySelector('#' + id); if (b) b.onclick = fn; };
+  on('o-r', () => printReceipt(o)); on('o-k', () => printTickets(o));
+  on('o-ready', async () => { const t = Date.now(); o.stDone = o.stDone || {}; orderStations(o).forEach(id => { if (!o.stDone[id]) o.stDone[id] = t; }); o.readyTs = t; await saveOrder(o); closeModal(); renderOrders(); });
+  on('o-copy', () => { cart = newCart(o.channel); Object.assign(cart, {name: o.name, phone: o.phone}); o.items.forEach(i => { if (prod(i.pid)) addToCart(i.pid, i.mods.map(m => ({g: m.g, name: m.name, price: (modGroup(m.g)?.options.find(x => x.name === m.name) || {}).price || 0})), i.qty, i.note); }); closeModal(); go('sell'); toast('Copied to new order'); });
+  on('o-pay', () => takePayment(o));
+  on('o-void', () => voidOrder(o));
+}
+function takePayment(o) {
+  let method = 'card', tendered = null;
+  const s = modal(mhead('Take payment #' + o.no) + '<div class="pay">' + ['card', 'cash'].map(m => '<button class="pm" data-pm="' + m + '">' + PAY[m] + '</button>').join('') + '</div><div id="tp"></div><button class="btn big ok" id="tpgo" style="margin-top:12px">Confirm</button>');
+  const draw = () => {
+    s.querySelectorAll('[data-pm]').forEach(b => { b.classList.toggle('on', b.dataset.pm === method); b.onclick = () => { method = b.dataset.pm; draw(); }; });
+    const due = method === 'cash' ? cashRound(o.total) : o.total;
+    s.querySelector('#tp').innerHTML = method === 'cash' ? '<h3>Cash due ' + money(due) + '</h3><label>Cash received</label><input id="tpi" inputmode="decimal"><div id="tpc" class="bigno" style="font-size:30px;margin-top:8px"></div>' : '<p class="mute">Charge ' + money(due) + ' on the Square terminal, then confirm.</p>';
+    const i = s.querySelector('#tpi'); if (i) i.oninput = () => { tendered = toCents(i.value); s.querySelector('#tpc').textContent = tendered >= due ? 'Change ' + money(tendered - due) : ''; };
+  };
+  draw();
+  s.querySelector('#tpgo').onclick = async () => {
+    if (method === 'cash') { const r = cashRound(o.total); o.rounding = (o.rounding || 0) + (r - o.total); o.total = r; if (tendered && tendered < r) { toast('Not enough cash'); return; } }
+    o.pay = {method, tendered: method === 'cash' ? tendered : null, change: method === 'cash' && tendered ? tendered - o.total : null, ts: Date.now()}; o.status = 'paid';
+    if (!o.collectedTs) o.collectedTs = Date.now();
+    await saveOrder(o); closeModal(); closeModal(); toast('Paid ✓'); if (method === 'cash' && S.local.drawerKick) Printing.kick(); renderOrders();
+  };
+}
+async function voidOrder(o) {
+  if (!(await askPin('Manager PIN to void'))) return;
+  const reasons = ['Customer cancelled', 'Wrong order entered', 'Duplicate', 'Test order', 'Other'];
+  let r = reasons[0];
+  const s = modal(mhead('Void order #' + o.no) + '<div class="tabs">' + reasons.map(x => '<button data-rs="' + x + '">' + x + '</button>').join('') + '</div><input id="vr" placeholder="Details (optional)"><label class="sw"><input type="checkbox" id="vk" ' + (o.readyTs ? '' : 'checked') + '> Print VOID slip to kitchen</label><button class="btn big bad" id="vgo">Void order</button>');
+  const draw = () => s.querySelectorAll('[data-rs]').forEach(b => { b.classList.toggle('on', b.dataset.rs === r); b.onclick = () => { r = b.dataset.rs; draw(); }; });
+  draw();
+  s.querySelector('#vgo').onclick = async () => {
+    const extra = s.querySelector('#vr').value.trim();
+    o.status = 'void'; o.voidReason = r + (extra ? ' - ' + extra : ''); o.voidTs = Date.now();
+    await saveOrder(o);
+    if (s.querySelector('#vk').checked) { Printing.kitchenPrinters().forEach(p => Printing.sendTo(p, voidOps(o), 'Void #' + o.no)); Cloud.printers().filter(p => (p.assign || []).some(k => k === 'full' || stationById(k))).forEach(p => Cloud.enqueue(p, voidOps(o), 'Void #' + o.no)); }
+    closeModal(); closeModal(); toast('Order #' + o.no + ' voided'); renderOrders();
+  };
+}
+
+/* ================= REPORTS ================= */
+let rRange = 'today', rFrom = null, rTo = null;
+function rangeDays() {
+  const t = today(), d = new Date();
+  if (rRange === 'today') return [t, t];
+  if (rRange === 'yesterday') { const y = addDays(t, -1); return [y, y]; }
+  if (rRange === 'week') { const dow = (d.getDay() + 6) % 7; return [addDays(t, -dow), t]; }
+  if (rRange === 'month') return [t.slice(0, 8) + '01', t];
+  if (rRange === '30') return [addDays(t, -29), t];
+  return [rFrom || t, rTo || t];
+}
+function analyse(orders) {
+  const R = {n: 0, sales: 0, gst: 0, disc: 0, voidN: 0, voidAmt: 0, unpaidN: 0, unpaidAmt: 0, ch: {}, pay: {}, items: {}, hours: {}, timed: [], byQuote: {}, byHourT: {}, bySt: {}};
+  for (const o of orders) {
+    if (o.status === 'void') { R.voidN++; R.voidAmt += o.total; continue; }
+    if (o.status === 'unpaid') { R.unpaidN++; R.unpaidAmt += o.total; }
+    R.n++; R.sales += o.total; R.gst += o.gst; R.disc += o.discount || 0;
+    const c = R.ch[o.channel] || (R.ch[o.channel] = {n: 0, sales: 0}); c.n++; c.sales += o.total;
+    const pm = R.pay[o.pay.method] || (R.pay[o.pay.method] = {n: 0, sales: 0}); pm.n++; pm.sales += o.total;
+    o.items.forEach(i => { const k = i.name; const it = R.items[k] || (R.items[k] = {qty: 0, sales: 0}); it.qty += i.qty; it.sales += i.unit * i.qty; });
+    const h = new Date(o.ts).getHours(); const hh = R.hours[h] || (R.hours[h] = {n: 0, sales: 0}); hh.n++; hh.sales += o.total;
+    if (o.dueTs && o.stDone) for (const [sid, t] of Object.entries(o.stDone)) {
+      if (!t || !stationById(sid)) continue; const late = (t - o.dueTs) / 60000, b = R.bySt[sid] || (R.bySt[sid] = {n: 0, ontime: 0, lateSum: 0, lateN: 0, preps: []});
+      b.n++; if (late <= S.shared.onTimeGrace) b.ontime++; else { b.lateSum += late; b.lateN++; } b.preps.push((t - o.ts) / 60000);
+    }
+    if (o.readyTs && o.dueTs) {
+      const late = (o.readyTs - o.dueTs) / 60000, prep = (o.readyTs - o.ts) / 60000;
+      const t = {late, prep, quote: o.quote, ch: o.channel, h}; R.timed.push(t);
+      const add = (map, k) => { const b = map[k] || (map[k] = {n: 0, ontime: 0, lateSum: 0, lateN: 0, preps: []}); b.n++; if (late <= S.shared.onTimeGrace) b.ontime++; else { b.lateSum += late; b.lateN++; } b.preps.push(prep); };
+      add(R.byQuote, o.pickup ? 'Pickup time' : o.quote + ' min'); add(R.byHourT, h);
+      const cc = c; cc.t = cc.t || {n: 0, ontime: 0, lateSum: 0, lateN: 0}; cc.t.n++; if (late <= S.shared.onTimeGrace) cc.t.ontime++; else { cc.t.lateSum += late; cc.t.lateN++; }
+    }
+  }
+  return R;
+}
+const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '-';
+const p80 = arr => { if (!arr.length) return 0; const s = [...arr].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(s.length * 0.8))]; };
+async function renderReports() {
+  if (!(await askPin('Manager PIN for reports'))) { go('sell'); return; }
+  const [a, b] = rangeDays(); const orders = await DB.ordersBetween(a, b); const R = analyse(orders);
+  const T = R.timed, ontime = T.filter(t => t.late <= S.shared.onTimeGrace).length, lateOnes = T.filter(t => t.late > S.shared.onTimeGrace);
+  const avgLate = lateOnes.length ? lateOnes.reduce((s, t) => s + t.late, 0) / lateOnes.length : 0;
+  const maxLate = lateOnes.length ? Math.max(...lateOnes.map(t => t.late)) : 0;
+  const ranges = [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'This week'], ['month', 'This month'], ['30', 'Last 30 days'], ['custom', 'Custom']];
+  const maxH = Math.max(1, ...Object.values(R.hours).map(h => h.sales));
+  const sug = Object.entries(R.byQuote).filter(([k]) => k !== 'Pickup time').map(([k, v]) => { const q = parseInt(k); const s80 = Math.ceil(p80(v.preps) / 5) * 5; return {k, q, v, s80}; });
+  $('#view').innerHTML = '<div class="pad"><div class="tabs">' + ranges.map(([k, n]) => '<button class="' + (rRange === k ? 'on' : '') + '" data-act="rrange" data-r="' + k + '">' + n + '</button>').join('') + '</div>' +
+    (rRange === 'custom' ? '<div class="row" style="margin-bottom:12px"><input type="date" id="rf" value="' + a + '" style="max-width:180px"> to <input type="date" id="rt" value="' + b + '" style="max-width:180px"></div>' : '') +
+    '<p class="mute small">' + a + (a !== b ? ' → ' + b : '') + '</p>' +
+    '<div class="kpi"><div>Net sales<b>' + money(R.sales) + '</b></div><div>Orders<b>' + R.n + '</b></div><div>Avg order<b>' + money(R.n ? Math.round(R.sales / R.n) : 0) + '</b></div><div>GST included<b>' + money(R.gst) + '</b></div><div>On time<b>' + pct(ontime, T.length) + '</b><span class="small mute">' + T.length + ' timed orders</span></div><div>Avg when late<b>' + (lateOnes.length ? '+' + avgLate.toFixed(1) + 'm' : '-') + '</b><span class="small mute">max +' + Math.round(maxLate) + 'm</span></div></div>' +
+    (R.unpaidN ? '<div class="banner" style="border-radius:10px;margin-bottom:12px">' + R.unpaidN + ' unpaid order(s) worth ' + money(R.unpaidAmt) + ' are included above.</div>' : '') +
+    '<div class="card"><h3 style="margin-top:0">Kitchen timing - quoted wait vs actual</h3><table><tr><th>Quoted</th><th class="n">Orders</th><th class="n">On time</th><th class="n">Avg late</th><th class="n">80% ready in</th><th>Suggestion</th></tr>' +
+    (Object.entries(R.byQuote).sort((x, y) => (parseInt(x[0]) || 999) - (parseInt(y[0]) || 999)).map(([k, v]) => { const sg = sug.find(s => s.k === k); const p = Math.round(p80(v.preps)); return '<tr><td>' + esc(k) + '</td><td class="n">' + v.n + '</td><td class="n">' + pct(v.ontime, v.n) + '</td><td class="n">' + (v.lateN ? '+' + (v.lateSum / v.lateN).toFixed(1) + 'm' : '-') + '</td><td class="n">' + (k === 'Pickup time' ? '-' : p + 'm') + '</td><td class="small">' +
+      (sg ? (v.n < 5 ? '<span class="mute">Need more data</span>' : sg.s80 > sg.q ? '<b style="color:var(--bad)">Quote ' + sg.s80 + ' min instead</b>' : sg.s80 < sg.q - 5 ? '<span style="color:var(--ok)">Could quote ' + Math.max(5, sg.s80) + ' min</span>' : '<span style="color:var(--ok)">OK</span>') : '') + '</td></tr>'; }).join('') || '<tr><td colspan="6" class="mute">No orders marked DONE yet. Kitchen taps DONE on the Kitchen screen to record times.</td></tr>') + '</table>' +
+    '<p class="small mute">"On time" = ready no later than ' + S.shared.onTimeGrace + ' min after the promised time. "80% ready in" = 8 out of 10 orders were ready within this many minutes of ordering - quoting this time keeps most customers happy.</p>' +
+    (Object.keys(R.byHourT).length ? '<h3>Timing by hour</h3><table><tr><th>Hour</th><th class="n">Orders</th><th class="n">On time</th><th class="n">Avg late</th><th class="n">80% ready in</th></tr>' + Object.entries(R.byHourT).sort((x, y) => x[0] - y[0]).map(([h, v]) => '<tr><td>' + hourLabel(+h) + '</td><td class="n">' + v.n + '</td><td class="n">' + pct(v.ontime, v.n) + '</td><td class="n">' + (v.lateN ? '+' + (v.lateSum / v.lateN).toFixed(1) + 'm' : '-') + '</td><td class="n">' + Math.round(p80(v.preps)) + 'm</td></tr>').join('') + '</table>' : '') +
+    (Object.keys(R.bySt).length ? '<h3>Timing by station</h3><table><tr><th>Station</th><th class="n">Tickets</th><th class="n">Done on time</th><th class="n">Avg late</th><th class="n">80% done in</th></tr>' + stations().filter(x => R.bySt[x.id]).map(x => { const v = R.bySt[x.id]; return '<tr><td><b>' + esc(x.name) + '</b></td><td class="n">' + v.n + '</td><td class="n">' + pct(v.ontime, v.n) + '</td><td class="n">' + (v.lateN ? '+' + (v.lateSum / v.lateN).toFixed(1) + 'm' : '-') + '</td><td class="n">' + Math.round(p80(v.preps)) + 'm</td></tr>'; }).join('') + '</table><p class="small mute">Shows which station is holding orders up. A station with a low on-time % needs more hands or an earlier start at busy times.</p>' : '') + '</div>' +
+    '<div class="g2"><div class="card"><h3 style="margin-top:0">By channel</h3><table><tr><th>Channel</th><th class="n">Orders</th><th class="n">Sales</th><th class="n">Est. fees</th><th class="n">On time</th></tr>' +
+    S.shared.channels.map(c => { const v = R.ch[c.id] || {n: 0, sales: 0}; return '<tr><td><span class="tag" style="--c:' + c.color + '">' + esc(c.name) + '</span></td><td class="n">' + v.n + '</td><td class="n">' + money(v.sales) + '</td><td class="n">' + (c.commission ? money(Math.round(v.sales * c.commission / 100)) : '-') + '</td><td class="n">' + (v.t ? pct(v.t.ontime, v.t.n) : '-') + '</td></tr>'; }).join('') + '</table></div>' +
+    '<div class="card"><h3 style="margin-top:0">By payment</h3><table><tr><th>Method</th><th class="n">Orders</th><th class="n">Amount</th></tr>' + Object.entries(R.pay).map(([k, v]) => '<tr><td>' + esc(PAY[k] || k) + '</td><td class="n">' + v.n + '</td><td class="n">' + money(v.sales) + '</td></tr>').join('') + '</table>' +
+    '<p class="small">Voids: <b>' + R.voidN + '</b> (' + money(R.voidAmt) + ') · Discounts: <b>' + money(R.disc) + '</b></p></div></div>' +
+    '<div class="g2"><div class="card"><h3 style="margin-top:0">Top items</h3><table><tr><th>Item</th><th class="n">Qty</th><th class="n">Sales</th></tr>' + Object.entries(R.items).sort((x, y) => y[1].qty - x[1].qty).slice(0, 25).map(([k, v]) => '<tr><td>' + esc(k) + '</td><td class="n">' + v.qty + '</td><td class="n">' + money(v.sales) + '</td></tr>').join('') + '</table></div>' +
+    '<div class="card"><h3 style="margin-top:0">Sales by hour</h3><table>' + Object.entries(R.hours).sort((x, y) => x[0] - y[0]).map(([h, v]) => '<tr><td style="width:70px">' + hourLabel(+h) + '</td><td><div class="bar" style="width:' + Math.round(v.sales / maxH * 100) + '%"></div></td><td class="n" style="width:90px">' + money(v.sales) + '</td></tr>').join('') + '</table></div></div>' +
+    '<div class="row"><button class="btn pri" data-act="zprint">Print end-of-day report</button><button class="btn" data-act="csv">Export orders (CSV)</button></div></div>';
+  if (rRange === 'custom') { $('#rf').onchange = e => { rFrom = e.target.value; renderReports(); }; $('#rt').onchange = e => { rTo = e.target.value; renderReports(); }; }
+  renderReports.last = {a, b, R, orders, ontime, T};
+}
+const hourLabel = h => (h % 12 || 12) + (h < 12 ? 'am' : 'pm');
+function zOps() {
+  const {a, b, R, ontime, T} = renderReports.last; const ops = [];
+  ops.push({t: 'text', s: 'END OF DAY REPORT', a: 'c', b: true, w: 2, h: 2}, {t: 'text', s: S.shared.store.name, a: 'c'}, {t: 'text', s: a + (a !== b ? ' to ' + b : ''), a: 'c'}, {t: 'text', s: 'Printed ' + fmtDT(Date.now()), a: 'c'}, {t: 'line'});
+  ops.push({t: 'cols', l: 'Net sales', r: money(R.sales), b: true}, {t: 'cols', l: 'Orders', r: String(R.n)}, {t: 'cols', l: 'GST included', r: money(R.gst)}, {t: 'cols', l: 'Discounts', r: money(R.disc)}, {t: 'cols', l: 'Voids (' + R.voidN + ')', r: money(R.voidAmt)}, {t: 'cols', l: 'Unpaid (' + R.unpaidN + ')', r: money(R.unpaidAmt)}, {t: 'line'});
+  ops.push({t: 'text', s: 'BY CHANNEL', b: true}); S.shared.channels.forEach(c => { const v = R.ch[c.id]; if (v) ops.push({t: 'cols', l: c.name + ' (' + v.n + ')', r: money(v.sales)}); });
+  ops.push({t: 'line'}, {t: 'text', s: 'BY PAYMENT', b: true}); Object.entries(R.pay).forEach(([k, v]) => ops.push({t: 'cols', l: (PAY[k] || k) + ' (' + v.n + ')', r: money(v.sales)}));
+  ops.push({t: 'line'}, {t: 'cols', l: 'Kitchen on time', r: pct(ontime, T.length) + ' of ' + T.length}, {t: 'cut'});
+  return ops;
+}
+function exportCSV(orders) {
+  const rows = [['Date', 'Time', 'Order', 'Channel', 'Status', 'Payment', 'Customer', 'Phone', 'Ref', 'Items', 'Subtotal', 'Discount', 'Rounding', 'Total', 'GST', 'Quoted min', 'Due', 'Ready', 'Late min', 'Void reason']];
+  orders.sort((x, y) => x.ts - y.ts).forEach(o => rows.push([o.day, t12(o.ts), o.no, ch(o.channel).name, o.status, PAY[o.pay.method], o.name, o.phone, o.ref, o.items.map(i => i.qty + 'x ' + i.name + (i.mods.length ? ' (' + i.mods.map(m => m.name).join('/') + ')' : '')).join('; '),
+    (o.sub / 100).toFixed(2), (o.discount / 100).toFixed(2), ((o.rounding || 0) / 100).toFixed(2), (o.total / 100).toFixed(2), (o.gst / 100).toFixed(2), o.quote, o.dueTs ? t12(o.dueTs) : '', o.readyTs ? t12(o.readyTs) : '', o.readyTs ? orderLate(o) : '', o.voidReason || '']));
+  download('golden-star-orders-' + today() + '.csv', rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n'), 'text/csv');
+}
+function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+
+/* ================= MENU (PRODUCTS) ================= */
+let pTab = 'items';
+async function renderProducts() {
+  if (!(await askPin('Manager PIN to edit menu'))) { go('sell'); return; }
+  let body = '';
+  if (pTab === 'items') {
+    body = '<div class="row" style="margin-bottom:10px"><button class="btn pri" data-act="pedit">+ Add item</button><button class="btn" data-act="pimport">Import from Square (CSV)</button><button class="btn" data-act="pmenufile">Import menu file (.json)</button></div>' +
+      S.cats.map(c => '<div class="card"><h3 style="margin-top:0">' + esc(c) + '</h3><table><tr><th>Item</th>' + S.shared.channels.map(x => '<th class="n">' + esc(x.name) + '</th>').join('') + '<th></th></tr>' +
+        S.products.filter(p => p.cat === c).map(p => '<tr class="' + (p.active === false ? 'void' : '') + '"><td><b>' + esc(p.name) + '</b> ' + (p.stations || []).filter(stationById).map(x => '<span class="tag o" style="--c:#57534e;font-size:11px">' + esc(stShort(x)) + '</span>').join(' ') + ((p.mods || []).length ? '<div class="small mute">' + esc((p.mods || []).map(g => (modGroup(g) || {}).name).filter(Boolean).join(', ')) + '</div>' : '') + '</td>' +
+          S.shared.channels.map(x => '<td class="n">' + money(productPrice(p, x.id)) + '</td>').join('') + '<td class="n"><button class="btn sm" data-act="pedit" data-pid="' + p.id + '">Edit</button></td></tr>').join('') + '</table></div>').join('');
+    const orphan = S.products.filter(p => !S.cats.includes(p.cat)); if (orphan.length) orphan.forEach(p => { if (!S.cats.includes(p.cat)) S.cats.push(p.cat); });
+  } else if (pTab === 'mods') {
+    body = '<button class="btn pri" data-act="medit" style="margin-bottom:10px">+ Add option group</button>' + S.mods.map(g => '<div class="card row"><div class="grow"><b>' + esc(g.name) + '</b> <span class="small mute">' + (g.multi ? 'choose any' : 'choose one') + (g.required ? ', required' : '') + '</span><div class="small">' + g.options.map(o => esc(o.name) + (o.price ? ' +' + money(o.price) : '') + (o.station ? ' → ' + esc(stShort(o.station)) : '')).join(' · ') + '</div></div><button class="btn sm" data-act="medit" data-id="' + g.id + '">Edit</button></div>').join('') +
+      '<p class="small mute">Tip: for "choose one, required" groups the FIRST option is the default and is added automatically - put the most common choice first.</p>';
+  } else {
+    body = '<div class="card">' + S.cats.map((c, i) => '<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><b class="grow">' + esc(c) + '</b><span class="small mute">' + S.products.filter(p => p.cat === c).length + ' items</span><button class="btn sm" data-act="cmove" data-i="' + i + '" data-d="-1">↑</button><button class="btn sm" data-act="cmove" data-i="' + i + '" data-d="1">↓</button><button class="btn sm" data-act="cren" data-i="' + i + '">Rename</button></div>').join('') +
+      '<div class="row" style="margin-top:10px"><input id="newcat" placeholder="New category" class="grow"><button class="btn pri" data-act="cadd">Add</button></div></div>';
+  }
+  $('#view').innerHTML = '<div class="pad"><div class="tabs"><button class="' + (pTab === 'items' ? 'on' : '') + '" data-act="ptab" data-t="items">Items & prices</button><button class="' + (pTab === 'mods' ? 'on' : '') + '" data-act="ptab" data-t="mods">Options (cook, size, sauce…)</button><button class="' + (pTab === 'cats' ? 'on' : '') + '" data-act="ptab" data-t="cats">Categories</button></div>' + body + '</div>';
+}
+function editProduct(pid) {
+  const p = pid ? JSON.parse(JSON.stringify(prod(pid))) : {id: uid(), name: '', cat: curCat || S.cats[0] || 'Menu', price: 0, prices: {}, gst: true, active: true, mods: [], stations: (CAT_STATION[(curCat || '').toLowerCase()] || []).slice()};
+  const others = S.shared.channels.filter(c => c.id !== 'instore');
+  const s = modal(mhead(pid ? 'Edit item' : 'New item') + '<label>Name</label><input id="pn" value="' + esc(p.name) + '"><div class="g2"><div><label>Category</label><input id="pc" list="catlist" value="' + esc(p.cat) + '"><datalist id="catlist">' + S.cats.map(c => '<option value="' + esc(c) + '">').join('') + '</datalist></div><div><label>In-Store price $</label><input id="pp" inputmode="decimal" value="' + (p.price / 100).toFixed(2) + '"></div></div>' +
+    '<h3>Channel prices <span class="small mute">(blank = automatic)</span></h3><div class="g2">' + others.map(c => '<div><label>' + esc(c.name) + (c.markup ? ' (auto +' + c.markup + '%)' : '') + '</label><input data-chp="' + c.id + '" inputmode="decimal" value="' + (p.prices[c.id] != null ? (p.prices[c.id] / 100).toFixed(2) : '') + '" placeholder="' + (chPrice(p.price, null, c.id) / 100).toFixed(2) + '"></div>').join('') + '</div>' +
+    (stations().length ? '<h3>Cooked at <span class="small mute">(which station ticket this item prints on)</span></h3><div class="opts">' + stations().map(x => '<label class="sw" style="color:var(--ink);font-size:15px;margin-right:14px"><input type="checkbox" data-pst="' + x.id + '" ' + ((p.stations || []).includes(x.id) ? 'checked' : '') + '> ' + esc(x.name) + '</label>').join('') + '</div><p class="small mute" style="margin-top:0">Tick none for drinks / ready items. An option can send the item elsewhere (e.g. Grilled → Griller) - set that under Options.</p><label class="sw" style="color:var(--ink);font-size:15px"><input type="checkbox" id="pmix" ' + (p.mix ? 'checked' : '') + '> Pack / combo: an option like "Grilled" ADDS the Griller ticket instead of moving the whole item</label>' : '') +
+    '<h3>Pack contents <span class="small mute">(for packs / combos - each part prints on its own station)</span></h3><div id="pcomp"></div><button class="btn sm" id="pcadd">+ Add part</button>' +
+    '<h3>Option groups</h3>' + S.mods.map(g => '<label class="sw" style="color:var(--ink);font-size:15px"><input type="checkbox" data-mg="' + g.id + '" ' + ((p.mods || []).includes(g.id) ? 'checked' : '') + '> ' + esc(g.name) + ' <span class="mute small">' + esc(g.options.map(o => o.name).join(', ')) + '</span></label>').join('') +
+    '<label class="sw" style="color:var(--ink);font-size:15px"><input type="checkbox" id="pg" ' + (p.gst !== false ? 'checked' : '') + '> Price includes GST (hot food & drinks: yes)</label><label class="sw" style="color:var(--ink);font-size:15px"><input type="checkbox" id="pa" ' + (p.active !== false ? 'checked' : '') + '> Available (untick to hide when sold out)</label>' +
+    '<div class="row" style="margin-top:12px">' + (pid ? '<button class="btn bad" id="pdel">Delete</button>' : '') + '<span class="grow"></span><button class="btn pri" id="psave">Save</button></div>');
+  let comps = JSON.parse(JSON.stringify(p.components || []));
+  const stOpts = sel => '<option value="">No station</option>' + stations().map(x => '<option value="' + x.id + '" ' + (sel === x.id ? 'selected' : '') + '>' + esc(x.name) + '</option>').join('');
+  const gOpts = sel => '<option value="">No choice</option>' + S.mods.filter(g => !g.multi).map(g => '<option value="' + g.id + '" ' + (sel === g.id ? 'selected' : '') + '>Choice: ' + esc(g.name) + '</option>').join('');
+  const readComps = () => { comps = [...s.querySelectorAll('.pcrow')].map(r => ({qty: Math.max(1, parseInt(r.querySelector('.pcq').value) || 1), name: r.querySelector('.pcn').value.trim(), st: r.querySelector('.pcs').value ? [r.querySelector('.pcs').value] : [], g: r.querySelector('.pcg').value || undefined, pick: r.querySelector('.pcp').checked || undefined})); };
+  const drawComps = () => {
+    s.querySelector('#pcomp').innerHTML = comps.map((c, i) => '<div class="row pcrow" style="margin-bottom:6px;flex-wrap:nowrap;gap:5px"><input class="pcq" inputmode="numeric" value="' + c.qty + '" style="max-width:56px;padding:6px"><input class="pcn" value="' + esc(c.name) + '" placeholder="e.g. Flake" style="padding:6px"><select class="pcs" style="max-width:120px;padding:6px">' + stOpts((c.st || [])[0]) + '</select><select class="pcg" style="max-width:150px;padding:6px">' + gOpts(c.g) + '</select><label class="small" style="margin:0;white-space:nowrap" title="Use the chosen option as the name"><input type="checkbox" class="pcp" style="width:18px;height:18px;min-height:0" ' + (c.pick ? 'checked' : '') + '> name=choice</label><button class="btn sm" data-pcrm="' + i + '">✕</button></div>').join('') || '<p class="small mute">Not a pack.</p>';
+    s.querySelectorAll('[data-pcrm]').forEach(b => b.onclick = () => { readComps(); comps.splice(+b.dataset.pcrm, 1); drawComps(); });
+  };
+  drawComps();
+  s.querySelector('#pcadd').onclick = () => { readComps(); comps.push({qty: 1, name: '', st: [stations()[0] ? stations()[0].id : ''].filter(Boolean)}); drawComps(); };
+  s.querySelector('#pp').oninput = () => { const b = toCents(s.querySelector('#pp').value) || 0; s.querySelectorAll('[data-chp]').forEach(i => i.placeholder = (chPrice(b, null, i.dataset.chp) / 100).toFixed(2)); };
+  s.querySelector('#psave').onclick = async () => {
+    p.name = s.querySelector('#pn').value.trim(); if (!p.name) { toast('Name required'); return; }
+    p.cat = s.querySelector('#pc').value.trim() || 'Menu'; p.price = toCents(s.querySelector('#pp').value) || 0;
+    p.prices = {}; s.querySelectorAll('[data-chp]').forEach(i => { const v = toCents(i.value); if (v != null && i.value.trim() !== '') p.prices[i.dataset.chp] = v; });
+    p.mods = [...s.querySelectorAll('[data-mg]:checked')].map(i => i.dataset.mg); p.stations = [...s.querySelectorAll('[data-pst]:checked')].map(i => i.dataset.pst); const mx = s.querySelector('#pmix'); p.mix = !!(mx && mx.checked);
+    readComps(); p.components = comps.filter(c => c.name || c.pick).map(c => { const o = {qty: c.qty, name: c.name, st: c.st}; if (c.g) o.g = c.g; if (c.pick) o.pick = true; return o; });
+    p.components.forEach(c => { if (c.g && !p.mods.includes(c.g)) p.mods.push(c.g); });
+    if (!p.components.length) delete p.components;
+    p.gst = s.querySelector('#pg').checked; p.active = s.querySelector('#pa').checked;
+    const i = S.products.findIndex(x => x.id === p.id); if (i >= 0) S.products[i] = p; else S.products.push(p);
+    if (!S.cats.includes(p.cat)) { S.cats.push(p.cat); await saveShared('cats'); }
+    await saveShared('products'); closeModal(); renderProducts(); toast('Saved');
+  };
+  const del = s.querySelector('#pdel'); if (del) del.onclick = async () => { if (!(await confirmBox('Delete ' + esc(p.name) + '?', 'Delete', true))) return; S.products = S.products.filter(x => x.id !== p.id); await saveShared('products'); closeModal(); renderProducts(); };
+}
+function editModGroup(id) {
+  const g = id ? JSON.parse(JSON.stringify(modGroup(id))) : {id: uid(), name: '', multi: false, required: false, options: [{name: '', price: 0}]};
+  const s = modal(mhead(id ? 'Edit option group' : 'New option group') + '<label>Group name</label><input id="gn" value="' + esc(g.name) + '" placeholder="e.g. Cook"><label class="sw" style="color:var(--ink)"><input type="checkbox" id="gm" ' + (g.multi ? 'checked' : '') + '> Customer can choose several (sauces, extras)</label><label class="sw" style="color:var(--ink)"><input type="checkbox" id="gr" ' + (g.required ? 'checked' : '') + '> Required (first option is the default)</label><h3>Options</h3><div id="gops"></div><button class="btn sm" id="gadd">+ Option</button><div class="row" style="margin-top:14px">' + (id ? '<button class="btn bad" id="gdel">Delete</button>' : '') + '<span class="grow"></span><button class="btn pri" id="gsave">Save</button></div>');
+  const read = () => { g.options = [...s.querySelectorAll('.gop')].map(r => { const o = {name: r.querySelector('.on1').value.trim(), price: toCents(r.querySelector('.op1').value) || 0}; const st = r.querySelector('.os1'); if (st && st.value) o.station = st.value; return o; }); };
+  const stSel = o => stations().length ? '<select class="os1" style="max-width:130px;padding:6px" title="Send item to station"><option value="">Station: same</option>' + stations().map(x => '<option value="' + x.id + '" ' + (o.station === x.id ? 'selected' : '') + '>→ ' + esc(x.name) + '</option>').join('') + '</select>' : '';
+  const draw = () => { s.querySelector('#gops').innerHTML = g.options.map((o, i) => '<div class="row gop" style="margin-bottom:6px;flex-wrap:nowrap"><input class="on1" value="' + esc(o.name) + '" placeholder="Option name"><input class="op1" inputmode="decimal" style="max-width:100px" value="' + (o.price ? (o.price / 100).toFixed(2) : '') + '" placeholder="+$0">' + stSel(o) + '<button class="btn sm" data-up="' + i + '">↑</button><button class="btn sm" data-rm="' + i + '">✕</button></div>').join('');
+    s.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { read(); g.options.splice(+b.dataset.rm, 1); draw(); });
+    s.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { read(); const i = +b.dataset.up; if (i > 0) { [g.options[i - 1], g.options[i]] = [g.options[i], g.options[i - 1]]; } draw(); }); };
+  draw();
+  s.querySelector('#gadd').onclick = () => { read(); g.options.push({name: '', price: 0}); draw(); };
+  s.querySelector('#gsave').onclick = async () => {
+    read(); g.name = s.querySelector('#gn').value.trim(); g.multi = s.querySelector('#gm').checked; g.required = s.querySelector('#gr').checked; g.options = g.options.filter(o => o.name);
+    if (!g.name || !g.options.length) { toast('Name and at least one option needed'); return; }
+    const i = S.mods.findIndex(x => x.id === g.id); if (i >= 0) S.mods[i] = g; else S.mods.push(g);
+    await saveShared('mods'); closeModal(); renderProducts();
+  };
+  const del = s.querySelector('#gdel'); if (del) del.onclick = async () => { if (!(await confirmBox('Delete this option group?', 'Delete', true))) return; S.mods = S.mods.filter(x => x.id !== g.id); S.products.forEach(p => p.mods = (p.mods || []).filter(m => m !== g.id)); await saveShared('mods'); await saveShared('products'); closeModal(); renderProducts(); };
+}
+async function importMenuData(d) {
+  if (!(await confirmBox('Replace the current menu with ' + d.products.length + ' items in ' + d.cats.length + ' categories? Orders, printers and settings are kept.', 'Replace menu'))) return;
+  S.products = d.products; S.cats = d.cats; S.mods = d.mods;
+  if (d.stations) { d.stations.forEach(x => { if (!stationById(x.id)) S.shared.stations.push(x); }); await saveShared('shared'); }
+  for (const k of ['products', 'cats', 'mods']) await saveShared(k);
+  curCat = null; toast('Menu imported ✓'); go('products');
+}
+function importMenuFile() {
+  const s = modal(mhead('Import menu file') + '<p>Choose the <b>menu .json</b> file. The current menu is replaced; orders, printers and settings stay.</p><input type="file" id="mjf" accept=".json,application/json">');
+  s.querySelector('#mjf').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { const d = JSON.parse(await f.text()); if (d.app !== 'goldenstar-pos' || d.kind !== 'menu') throw new Error('Not a Golden Star POS menu file'); closeModal(); await importMenuData(d); } catch (err) { toast(err.message, 4000); }
+  };
+}
+function parseCSV(text) {
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true; else if (c === ',') { row.push(cur); cur = ''; } else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; } else cur += c;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()));
+}
+function importSquare() {
+  const s = modal(mhead('Import from Square') + '<ol class="small"><li>Square Dashboard → <b>Items & services → Items</b> → <b>Actions → Export library</b>.</li><li>If you get an .xlsx file, open it in Excel / Numbers / Google Sheets and save as <b>CSV</b>.</li><li>Choose the CSV here. Item Name, Variation Name, Price and Category columns are used.</li></ol><input type="file" id="csvf" accept=".csv,text/csv"><label class="sw" style="color:var(--ink)"><input type="checkbox" id="crep"> Replace the current menu (otherwise add to it)</label><div id="cprev"></div>');
+  s.querySelector('#csvf').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return; const rows = parseCSV(await f.text()); if (rows.length < 2) { toast('Empty file'); return; }
+    let hi = rows.findIndex(r => r.some(x => /item name/i.test(x))); if (hi < 0) hi = 0;
+    const H = rows[hi].map(h => h.trim().toLowerCase());
+    const col = (...names) => H.findIndex(h => names.some(n => h === n)) >= 0 ? H.findIndex(h => names.some(n => h === n)) : H.findIndex(h => names.some(n => h.includes(n)));
+    const ci = col('item name', 'name'), vi = col('variation name', 'variation'), pi = col('price'), ki = col('categories', 'category', 'reporting category');
+    if (ci < 0 || pi < 0) { toast('Could not find "Item Name" and "Price" columns'); return; }
+    const items = []; let lastName = '', lastCat = '';
+    rows.slice(hi + 1).forEach(r => {
+      const name = (r[ci] || '').trim() || lastName; const cat = ((ki >= 0 ? r[ki] : '') || '').split(',')[0].trim() || lastCat || 'Menu';
+      const v = vi >= 0 ? (r[vi] || '').trim() : ''; const price = toCents(r[pi]);
+      if (!name || price == null) return; lastName = name; lastCat = cat;
+      items.push({id: uid() + Math.random().toString(36).slice(2, 4), name: v && !/^regular$/i.test(v) ? name + ' - ' + v : name, cat, price, prices: {}, gst: true, active: true, mods: []});
+    });
+    s.querySelector('#cprev').innerHTML = '<p><b>' + items.length + '</b> items found in ' + new Set(items.map(i => i.cat)).size + ' categories.</p><div class="small" style="max-height:200px;overflow:auto">' + items.slice(0, 60).map(i => esc(i.cat) + ' · ' + esc(i.name) + ' · ' + money(i.price)).join('<br>') + '</div><button class="btn big pri" id="cgo" style="margin-top:10px">Import ' + items.length + ' items</button>';
+    s.querySelector('#cgo').onclick = async () => {
+      if (s.querySelector('#crep').checked) { S.products = []; S.cats = []; }
+      items.forEach(i => { S.products.push(i); if (!S.cats.includes(i.cat)) S.cats.push(i.cat); });
+      await saveShared('products'); await saveShared('cats'); closeModal(); renderProducts(); toast('Imported ' + items.length + ' items');
+    };
+  };
+}
+
+/* ================= SETTINGS ================= */
+let sTab = 'printers';
+async function renderSettings() {
+  if (sTab !== 'printers' && !(await askPin('Manager PIN for settings'))) { sTab = 'printers'; }
+  const tabs = [['printers', 'Printers'], ['stations', 'Stations'], ['channels', 'Channels & wait times'], ['store', 'Store & receipt'], ['sync', 'Sync devices'], ['device', 'This device'], ['backup', 'Backup']];
+  let b = '';
+  const L = S.local, SH = S.shared;
+  if (sTab === 'printers') {
+    b = '<p class="small mute">Bluetooth (BLE) printers connect straight from this browser. Android: Chrome. iPhone/iPad: Bluefy browser. Keep the printer within a few metres and keep this screen on.</p>' +
+      '<div class="card" id="cloudcards"></div><h3>Bluetooth printers (this device)</h3><div class="g2">' + SLOTS.map(sl => '<div class="card" id="pc-' + sl + '"></div>').join('') + '</div>' +
+      '<div class="card"><h3 style="margin-top:0">Printing options</h3><p class="small mute">Tick on each printer card what it prints. Each order is split automatically: the Fryer printer gets only fryer items, the Griller printer only grill items. "Full order" is one ticket with everything (for packing / expo). Stations are set up in Settings → Stations.</p>' +
+      '<label class="sw" style="color:var(--ink)"><input type="checkbox" id="kh" ' + (L.kitchenHere ? 'checked' : '') + '> Print kitchen / station tickets automatically for orders taken on this device</label>' +
+      '<label class="sw" style="color:var(--ink)"><input type="checkbox" id="pi" ' + (L.printIncoming ? 'checked' : '') + '> Also print tickets for orders taken on OTHER devices (turn on for a kitchen tablet that has its own Fryer/Griller printer)</label>' +
+      '<label class="sw" style="color:var(--ink)"><input type="checkbox" id="dk" ' + (L.drawerKick ? 'checked' : '') + '> Open cash drawer on cash payments (drawer plugged into receipt printer)</label>' +
+      '<h3>Advanced</h3><div class="g3"><div><label>Chunk size (bytes)</label><input id="ck" inputmode="numeric" value="' + L.chunk + '"></div><div><label>Delay between chunks (ms)</label><input id="cd2" inputmode="numeric" value="' + L.delay + '"></div><div><label>&nbsp;</label><label class="sw" style="color:var(--ink);margin:0"><input type="checkbox" id="ww" ' + (L.useWWR ? 'checked' : '') + '> Fast write mode</label></div></div><p class="small mute">If prints come out garbled or cut short: lower chunk size to 20 and raise delay to 50, or turn off fast write.</p><button class="btn pri" id="psv">Save</button></div>';
+  } else if (sTab === 'stations') {
+    b = '<div class="card"><p>Stations are the cooking areas that each get their own ticket. Every order is split automatically: fryer items go on the Fryer ticket, grill items on the Griller ticket. Which printer prints which station is set on each device under Printers.</p>' +
+      stations().map((x, i) => '<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap"><input data-stn="' + i + '" value="' + esc(x.name) + '" placeholder="Name"><input data-sts="' + i + '" value="' + esc(x.short) + '" placeholder="Ticket label" style="max-width:130px"><span class="small mute" style="white-space:nowrap">' + S.products.filter(p => (p.stations || []).includes(x.id)).length + ' items</span><button class="btn sm bad" data-act="stdel" data-i="' + i + '">✕</button></div>').join('') +
+      '<div class="row" style="margin-top:10px"><button class="btn" data-act="stadd">+ Add station</button><span class="grow"></span><button class="btn pri" id="stsv">Save</button></div><p class="small mute">Then set which items go where: Menu → Edit item → "Cooked at". Options like "Grilled" can send an item to another station (Menu → Options).</p></div>';
+  } else if (sTab === 'channels') {
+    b = '<div class="card"><label class="sw" style="color:var(--ink)">Busy mode adds <input id="be" inputmode="numeric" value="' + SH.busyExtra + '" style="width:70px;min-height:36px;padding:4px 8px"> minutes to every wait time</label><label class="sw" style="color:var(--ink)">Count as on time if ready within <input id="og2" inputmode="numeric" value="' + SH.onTimeGrace + '" style="width:70px;min-height:36px;padding:4px 8px"> minutes after the promised time</label></div>' +
+      SH.channels.map(c => '<div class="card"><div class="row"><span class="tag" style="--c:' + c.color + '">' + esc(c.name) + '</span></div><div class="g3"><div><label>Default wait (min)</label><input data-cf="wait" data-c="' + c.id + '" inputmode="numeric" value="' + c.wait + '"></div>' +
+        (c.id !== 'instore' ? '<div><label>Auto price markup %</label><input data-cf="markup" data-c="' + c.id + '" inputmode="decimal" value="' + c.markup + '"></div><div><label>Platform fee % (for reports)</label><input data-cf="commission" data-c="' + c.id + '" inputmode="decimal" value="' + c.commission + '"></div>' : '<div></div><div></div>') +
+        '</div><label class="sw" style="color:var(--ink)"><input type="checkbox" data-cf="autoReceipt" data-c="' + c.id + '" ' + (c.autoReceipt ? 'checked' : '') + '> Print customer receipt automatically</label></div>').join('') + '<button class="btn pri" id="chs">Save</button>';
+  } else if (sTab === 'store') {
+    const st = SH.store;
+    b = '<div class="card"><label>Store name</label><input id="sn" value="' + esc(st.name) + '"><label>Address</label><input id="sa" value="' + esc(st.address) + '"><div class="g2"><div><label>Phone</label><input id="sp" value="' + esc(st.phone) + '"></div><div><label>ABN (required on tax invoices)</label><input id="sb" value="' + esc(st.abn) + '"></div></div><label>Receipt footer</label><input id="sf" value="' + esc(st.footer) + '">' +
+      '<label class="sw" style="color:var(--ink)"><input type="checkbox" id="cr" ' + (SH.cashRounding ? 'checked' : '') + '> Round cash payments to nearest 5c</label><label>Manager PIN (4 digits)</label><input id="np" inputmode="numeric" maxlength="4" value="' + esc(SH.pin) + '" style="max-width:140px"><div style="margin-top:12px"><button class="btn pri" id="ss">Save</button></div></div>';
+  } else if (sTab === 'sync') {
+    const sc = L.sync;
+    b = '<div class="card"><p>Sync lets the front counter, phone and kitchen tablets see the same orders within ~3 seconds. It uses your own free <b>Supabase</b> database (follow the setup guide).</p><p>Status: <b>' + (Sync.enabled() ? (Sync.status === 'ok' ? '✓ Connected' : Sync.status === 'offline' ? 'Offline - changes saved, will send when back online' : Sync.status === 'error' ? 'Error: ' + esc(Sync.err) : 'Starting…') : 'Not set up') + '</b>' + (DIRTY.size ? ' · ' + DIRTY.size + ' change(s) waiting' : '') + '</p>' +
+      '<label>Project URL</label><input id="su" value="' + esc(sc.url) + '" placeholder="https://xxxx.supabase.co"><label>Anon public key</label><input id="sk" value="' + esc(sc.anon) + '"><div class="g2"><div><label>Shop login email</label><input id="se" type="email" value="' + esc(sc.email) + '"></div><div><label>Password</label><input id="sw" type="password" placeholder="' + (sc.refresh ? '(signed in)' : '') + '"></div></div>' +
+      '<div class="row" style="margin-top:12px"><button class="btn pri" id="sgo">' + (sc.refresh ? 'Sign in again' : 'Connect') + '</button>' + (sc.refresh ? '<button class="btn" id="spush">Upload this device\'s menu to all devices</button><button class="btn bad" id="soff">Sign out</button>' : '') + '</div></div>';
+  } else if (sTab === 'device') {
+    b = '<div class="card"><label>This device is used for</label><select id="dr"><option value="front">Front counter / phone orders</option><option value="kitchen">Kitchen screen</option></select><p class="small mute">Kitchen devices open on the Kitchen screen and beep when new orders arrive.</p><label class="sw" style="color:var(--ink)"><input type="checkbox" id="ka" ' + (L.keepAwake ? 'checked' : '') + '> Keep screen on (recommended - Bluetooth printers disconnect when the screen sleeps)</label><button class="btn pri" id="dsv">Save</button><p class="small mute" style="margin-top:14px">Version ' + APP_VERSION + ' · device ' + DEVICE_ID + '</p></div>';
+  } else {
+    b = '<div class="card"><p>All orders and settings are stored on this device' + (Sync.enabled() ? ' and in your Supabase database' : '') + '. Download a backup at least once a week.</p><p class="small">Last backup: <b>' + (L.lastBackup ? fmtDT(L.lastBackup) : 'never') + '</b></p><div class="row"><button class="btn pri" id="bx">Download full backup</button><button class="btn" id="bi">Restore from backup…</button><input type="file" id="bif" accept=".json" hidden></div></div>' +
+      '<div class="card"><h3 style="margin-top:0">Danger zone</h3><button class="btn bad" id="bw">Erase all data on this device</button></div>';
+  }
+  $('#view').innerHTML = '<div class="pad"><div class="tabs">' + tabs.map(([k, n]) => '<button class="' + (sTab === k ? 'on' : '') + '" data-act="stab" data-t="' + k + '">' + n + '</button>').join('') + '</div>' + b + '</div>';
+  const on = (id, ev, fn) => { const e = $('#' + id); if (e) e[ev] = fn; };
+  if (sTab === 'printers') {
+    updatePrinterCards();
+    on('psv', 'onclick', async () => { L.kitchenHere = $('#kh').checked; L.printIncoming = $('#pi').checked; L.drawerKick = $('#dk').checked; L.chunk = Math.max(20, parseInt($('#ck').value) || 100); L.delay = Math.max(0, parseInt($('#cd2').value) || 0); L.useWWR = $('#ww').checked; await saveLocal(); renderHeaderChips(); toast('Saved'); });
+  }
+  if (sTab === 'stations') on('stsv', 'onclick', async () => {
+    document.querySelectorAll('[data-stn]').forEach(i => { const x = SH.stations[+i.dataset.stn]; x.name = i.value.trim() || x.name; });
+    document.querySelectorAll('[data-sts]').forEach(i => { const x = SH.stations[+i.dataset.sts]; x.short = (i.value.trim() || x.name).toUpperCase().slice(0, 12); });
+    await saveShared('shared'); toast('Saved'); renderSettings();
+  });
+  if (sTab === 'channels') on('chs', 'onclick', async () => {
+    document.querySelectorAll('[data-cf]').forEach(i => { const c = ch(i.dataset.c), f = i.dataset.cf; c[f] = i.type === 'checkbox' ? i.checked : (parseFloat(i.value) || 0); });
+    SH.busyExtra = parseInt($('#be').value) || 0; SH.onTimeGrace = Math.max(0, parseInt($('#og2').value) || 0); await saveShared('shared'); toast('Saved');
+  });
+  if (sTab === 'store') on('ss', 'onclick', async () => {
+    Object.assign(SH.store, {name: $('#sn').value, address: $('#sa').value, phone: $('#sp').value, abn: $('#sb').value, footer: $('#sf').value}); SH.cashRounding = $('#cr').checked;
+    const np = $('#np').value.trim(); if (/^\d{4}$/.test(np)) SH.pin = np; else { toast('PIN must be 4 digits'); return; }
+    await saveShared('shared'); toast('Saved');
+  });
+  if (sTab === 'sync') {
+    on('sgo', 'onclick', async () => {
+      L.sync.url = $('#su').value.trim(); L.sync.anon = $('#sk').value.trim();
+      try { await Sync.auth($('#se').value.trim(), $('#sw').value); L.sync.lastPull = ''; L.sync.lastKvPull = ''; for (const o of OM.values()) DIRTY.add(o.id); await saveLocal(); Sync.start(); toast('Connected ✓'); renderSettings(); }
+      catch (e) { toast(e.message, 5000); }
+    });
+    on('spush', 'onclick', async () => { if (!(await confirmBox('Replace the menu and settings on ALL devices with the ones on this device?', 'Upload'))) return; ['shared', 'products', 'cats', 'mods'].forEach(k => KVDIRTY.add(k)); await DB.set('kvdirty', [...KVDIRTY]); Sync.kick(); toast('Uploading…'); });
+    on('soff', 'onclick', async () => { L.sync.refresh = ''; L.sync.access = ''; await saveLocal(); Sync.start(); renderSettings(); });
+  }
+  if (sTab === 'device') { $('#dr').value = L.role; on('dsv', 'onclick', async () => { L.role = $('#dr').value; L.keepAwake = $('#ka').checked; await saveLocal(); keepAwake(); toast('Saved'); }); }
+  if (sTab === 'backup') {
+    on('bx', 'onclick', async () => { const data = {app: 'goldenstar-pos', version: APP_VERSION, exported: new Date().toISOString(), shared: S.shared, products: S.products, cats: S.cats, mods: S.mods, orders: await DB.allOrders()}; download('golden-star-pos-backup-' + today() + '.json', JSON.stringify(data), 'application/json'); L.lastBackup = Date.now(); await saveLocal(); renderSettings(); });
+    on('bi', 'onclick', () => $('#bif').click());
+    on('bif', 'onchange', async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try { const d = JSON.parse(await f.text()); if (d.app !== 'goldenstar-pos') throw new Error('Not a Golden Star POS backup');
+        if (d.kind === 'menu') { await importMenuData(d); return; }
+        if (!(await confirmBox('Restore ' + (d.orders || []).length + ' orders and the menu from ' + esc(d.exported) + '? Current menu will be replaced; orders are merged.', 'Restore'))) return;
+        S.shared = d.shared; S.products = d.products; S.cats = d.cats; S.mods = d.mods; for (const k of ['shared', 'products', 'cats', 'mods']) await saveShared(k);
+        await DB.putOrders(d.orders || []); await loadRecent(); toast('Restored ✓'); go('sell');
+      } catch (err) { toast(err.message, 4000); }
+    });
+    on('bw', 'onclick', async () => { if (!(await askPin('Manager PIN to erase'))) return; if (!(await confirmBox('Erase ALL orders, menu and settings on this device? Download a backup first!', 'Erase everything', true))) return; await DB.clearAll(); location.reload(); });
+  }
+}
+function updateCloudCards() {
+  const el = $('#cloudcards'); if (!el) return;
+  const keys = ['receipt', 'full', ...stations().map(x => x.id)];
+  el.innerHTML = '<h3 style="margin-top:0">Network printers (Star CloudPRNT - e.g. TSP100IV, mC-Print3)</h3><p class="small mute">Plug the printer into your router with a network cable. It collects tickets from your Supabase database every few seconds, so it prints orders from every device - no Bluetooth needed. Needs internet and Sync set up.</p>' +
+    Cloud.printers().map(cp => {
+      const s = Cloud.status[cp.token], on = Cloud.online(cp), q = CLOUDQ.filter(j => j.printer === cp.token).length;
+      const st = on ? '<span style="color:var(--ok)">● Online</span>' + (s.status && !/^200/.test(s.status) ? ' <span style="color:var(--bad)">(' + esc(s.status) + ')</span>' : '') : s && s.last_seen ? '<span style="color:var(--bad)">● Offline - last seen ' + esc(fmtDT(new Date(s.last_seen).getTime())) + '</span>' : '<span class="mute">● Waiting for the printer to connect…</span>';
+      return '<div style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px"><div class="row"><b class="grow">☁ ' + esc(cp.name) + '</b>' + st + (q ? ' · ' + q + ' not sent yet' : '') + '</div>' +
+        '<label>Server URL - type this into the printer\'s CloudPRNT settings</label><div class="row" style="flex-wrap:nowrap"><input readonly value="' + esc(Cloud.url(cp.token)) + '" style="font-size:13px"><button class="btn sm" data-act="ccopy" data-t="' + cp.token + '">Copy</button></div>' +
+        '<label>This printer prints</label><div class="opts">' + keys.map(k => '<button class="opt ' + ((cp.assign || []).includes(k) ? 'on' : '') + '" data-act="casg" data-t="' + cp.token + '" data-k="' + k + '" style="font-size:15px;padding:8px 12px">' + ((cp.assign || []).includes(k) ? '✓ ' : '') + esc(keyLabel(k)) + '</button>').join('') + '</div>' +
+        '<div class="row" style="margin-top:10px"><button class="btn pri" data-act="ctest" data-t="' + cp.token + '">Test print</button><button class="btn ghost" data-act="cdel" data-t="' + cp.token + '">Remove</button></div></div>';
+    }).join('') +
+    (Sync.enabled() ? '<button class="btn" data-act="cadd2">+ Add network printer</button>' : '<p class="small"><b>First set up Settings → Sync devices</b>, then add the printer here.</p>');
+}
+function updatePrinterCards() {
+  updateCloudCards();
+  const firstFree = SLOTS.find(sl => !S.local.printers[sl]);
+  SLOTS.forEach(sl => {
+    const el = $('#pc-' + sl); if (!el) return; const p = Printing[sl], cfg = S.local.printers[sl];
+    el.hidden = !cfg && sl !== firstFree;
+    const st = {ok: '<span style="color:var(--ok)">● Connected</span>', connecting: '<span style="color:#b45309">● Connecting…</span>', reconnecting: '<span style="color:#b45309">● Reconnecting… (auto)</span>', bad: '<span style="color:var(--bad)">● Not compatible</span>', off: '<span class="mute">● Disconnected</span>', none: '<span class="mute">● Not set up</span>'}[p.status] || '';
+    const asg = S.local.assign[sl] || (S.local.assign[sl] = []);
+    const role = asg.map(keyLabel).join(' + ') || (cfg ? '<span style="color:var(--bad)">prints nothing yet</span>' : '');
+    const keys = ['receipt', 'full', ...stations().map(x => x.id)];
+    const asgHtml = cfg ? '<label>This printer prints</label><div class="opts">' + keys.map(k => '<button class="opt ' + (asg.includes(k) ? 'on' : '') + '" data-asg="' + k + '" style="font-size:15px;padding:8px 12px">' + (asg.includes(k) ? '✓ ' : '') + esc(keyLabel(k)) + '</button>').join('') + '</div>' : '';
+    el.innerHTML = '<div class="row"><h3 class="grow" style="margin:0">Printer ' + sl + ' <span class="small mute">' + role + '</span></h3></div><p style="margin:6px 0"><b>' + esc(cfg ? cfg.name : '-') + '</b><br>' + st + (p.queue.length ? ' · ' + p.queue.length + ' waiting' : '') + '</p>' + asgHtml +
+      (cfg ? '<label>Paper width</label><select data-act2="cols" data-slot="' + sl + '"><option value="48" ' + (cfg.cols === 48 ? 'selected' : '') + '>80 mm (48 characters)</option><option value="42" ' + (cfg.cols === 42 ? 'selected' : '') + '>80 mm small (42)</option><option value="32" ' + (cfg.cols === 32 ? 'selected' : '') + '>58 mm (32 characters)</option></select>' : '') +
+      '<div class="row" style="margin-top:10px">' + (p.status === 'ok' ? '<button class="btn pri" data-act="ptest" data-slot="' + sl + '">Test print</button><button class="btn" data-act="pinfo" data-slot="' + sl + '">Compatibility report</button><button class="btn ghost" data-act="pdisc" data-slot="' + sl + '">Disconnect</button>' :
+        '<button class="btn pri" data-act="pconnect" data-slot="' + sl + '">' + (cfg ? 'Reconnect' : 'Connect printer') + '</button>' + (cfg ? '<button class="btn ghost" data-act="pforget" data-slot="' + sl + '">Remove</button>' : '')) + '</div>';
+    const sel = el.querySelector('[data-act2="cols"]'); if (sel) sel.onchange = async () => { cfg.cols = +sel.value; await saveLocal(); };
+    el.querySelectorAll('[data-asg]').forEach(b => b.onclick = async () => { const k = b.dataset.asg, i = asg.indexOf(k); if (i >= 0) asg.splice(i, 1); else asg.push(k); await saveLocal(); updatePrinterCards(); renderHeaderChips(); });
+  });
+}
+async function connectPrinter(sl) {
+  const p = Printing[sl];
+  try {
+    if (p.device && S.local.printers[sl]) { p.manual = false; await p.open(); toast('Printer ' + sl + ' connected'); }
+    else { await p.pick(); showCompat(sl, true); }
+  } catch (e) {
+    if (e.name === 'NotFoundError') return; // user cancelled the chooser
+    if (e.report) showCompat(sl, false, e.report); else toast(e.message, 5000);
+    if (p.device && S.local.printers[sl]) { p.setStatus('reconnecting'); p.reconnect(); }
+  }
+  if (VIEW === 'settings') updatePrinterCards();
+}
+function showCompat(sl, ok, report) {
+  const p = Printing[sl], info = p.info || {services: report || []};
+  const s = modal(mhead(ok ? '✓ Printer compatible' : '✗ Not compatible') + '<p><b>' + esc(p.device ? p.device.name || 'Unnamed device' : '') + '</b></p>' +
+    (ok ? '<p>Found a BLE print channel. Tap <b>Test print</b> to finish checking - if the test page prints clearly with the number line on one row, this printer works with Golden Star POS.</p>' : '<p>This device has no writable Bluetooth Low Energy channel that a web page can use. It probably only supports "classic" Bluetooth. <b>Return it</b> and choose another model, or see the alternatives in the guide.</p>') +
+    '<details><summary class="small">Technical details (BLE services)</summary><div class="preview" style="white-space:pre-wrap">' + esc((info.services || []).map(x => x.service + '\n   ' + x.char + '  ' + [x.write && 'write', x.wwr && 'write-no-response', x.notify && 'notify'].filter(Boolean).join(', ')).join('\n') || 'No services found') + (info.char ? '\n\nUsing: ' + info.char : '') + '</div></details>' +
+    (ok ? '<button class="btn big pri" id="ctp" style="margin-top:10px">Test print</button>' : ''));
+  const t = s.querySelector('#ctp'); if (t) t.onclick = () => { Printing[sl].print(opsToEscPos(testOps(sl), (S.local.printers[sl] || {}).cols || 48), 'Test'); toast('Test page sent'); };
+}
+
+/* ================= ACTIONS (event delegation) ================= */
+const ACT = {
+  close: () => closeModal(),
+  go: el => go(el.dataset.v),
+  setch: el => { cart.channel = el.dataset.ch; cart.wait = null; renderMenu(); renderCart(); },
+  cat: el => { curCat = el.dataset.cat; renderMenu(); },
+  add: el => { addToCart(el.dataset.pid); if (navigator.vibrate) navigator.vibrate(15); },
+  qty: el => { const l = cart.lines.find(x => x.id === el.dataset.l); if (!l) return; l.qty += +el.dataset.d; if (l.qty <= 0) cart.lines = cart.lines.filter(x => x !== l); renderCart(); renderTilesQty(); },
+  lopt: el => { const l = cart.lines.find(x => x.id === el.dataset.l), g = modGroup(el.dataset.g), o = g.options[+el.dataset.i]; const on = l.mods.some(m => m.g === g.id && m.name === o.name); l.mods = l.mods.filter(m => m.g !== g.id); if (!on || g.required) l.mods.push({g: g.id, name: o.name, price: o.price}); relineKey(l); renderCart(); },
+  lmore: el => openOptions(cart.lines.find(x => x.id === el.dataset.l)),
+  lnote: el => openOptions(cart.lines.find(x => x.id === el.dataset.l)),
+  wait: el => { cart.wait = +el.dataset.w; cart.pickup = ''; renderCart(); },
+  clearcart: async () => { if (cart.lines.length > 2 && !(await confirmBox('Clear this order?', 'Clear', true))) return; cart = newCart(cart.channel); renderSell(); },
+  cartmore: () => cartMore(),
+  pay: () => openPay(),
+  opencart: () => openCart(),
+  closecart: () => closeCart(),
+  usecust: el => { const c = CUST.get(el.dataset.ph.replace(/\D/g, '')); if (c) { cart.phone = c.phone; cart.name = c.name; renderCart(); } },
+  repeat: el => { const c = CUST.get(el.dataset.ph.replace(/\D/g, '')); if (!c) return; cart.phone = c.phone; cart.name = c.name; c.last.items.forEach(i => { if (prod(i.pid)) addToCart(i.pid, i.mods.map(m => ({g: m.g, name: m.name, price: (modGroup(m.g)?.options.find(x => x.name === m.name) || {}).price || 0})), i.qty, i.note); }); renderCart(); toast('Last order added'); },
+  busy: async () => { S.local.busy = !S.local.busy; await saveLocal(); renderHeaderChips(); toast(S.local.busy ? 'Busy mode ON: +' + S.shared.busyExtra + ' min on all waits' : 'Busy mode off'); if (VIEW === 'sell') renderSell(); if (VIEW === 'kitchen') renderKitchen(); },
+  lock: () => { unlockUntil = 0; renderHeaderChips(); if (['reports', 'products'].includes(VIEW) || (VIEW === 'settings' && sTab !== 'printers')) { sTab = 'printers'; go('sell'); } },
+  kdone: async el => { const o = OM.get(el.dataset.id); if (!o) return; await kitchenDone(o); renderKitchen(); },
+  kundo: async el => { const o = OM.get(el.dataset.id); if (!o) return; await kitchenUndo(o); renderKitchen(); },
+  kst: async el => { S.local.kdsStation = el.dataset.st; await saveLocal(); renderKitchen(); },
+  kshow: () => { kShowDone = !kShowDone; renderKitchen(); },
+  ofilter: el => { oFilter = el.dataset.f; renderOrders(); },
+  oopen: el => openOrder(el.dataset.id),
+  rrange: el => { rRange = el.dataset.r; renderReports(); },
+  zprint: () => Printing.send('receipt', zOps(), 'End of day'),
+  csv: () => exportCSV(renderReports.last.orders),
+  ptab: el => { pTab = el.dataset.t; renderProducts(); },
+  pedit: el => editProduct(el.dataset.pid),
+  medit: el => editModGroup(el.dataset.id),
+  pimport: () => importSquare(),
+  pmenufile: () => importMenuFile(),
+  cmove: async el => { const i = +el.dataset.i, j = i + +el.dataset.d; if (j < 0 || j >= S.cats.length) return; [S.cats[i], S.cats[j]] = [S.cats[j], S.cats[i]]; await saveShared('cats'); renderProducts(); },
+  cren: async el => { const i = +el.dataset.i, old = S.cats[i]; const n = prompt('Rename category', old); if (!n || n === old) return; S.cats[i] = n.trim(); S.products.forEach(p => { if (p.cat === old) p.cat = n.trim(); }); await saveShared('cats'); await saveShared('products'); renderProducts(); },
+  cadd: async () => { const v = $('#newcat').value.trim(); if (!v || S.cats.includes(v)) return; S.cats.push(v); await saveShared('cats'); renderProducts(); },
+  stab: el => { sTab = el.dataset.t; renderSettings(); },
+  cadd2: async () => { const n = prompt('Name for this printer (e.g. Kitchen TSP100)', 'Kitchen TSP100'); if (!n) return; try { await Cloud.add(n.trim()); updateCloudCards(); renderHeaderChips(); toast('Added - now copy the URL into the printer'); } catch (e) { toast(e.message, 5000); } },
+  cdel: async el => { if (!(await confirmBox('Remove this network printer?', 'Remove', true))) return; await Cloud.remove(el.dataset.t); updateCloudCards(); renderHeaderChips(); },
+  casg: async el => { const cp = Cloud.printers().find(p => p.token === el.dataset.t); if (!cp) return; cp.assign = cp.assign || []; const k = el.dataset.k, i = cp.assign.indexOf(k); if (i >= 0) cp.assign.splice(i, 1); else cp.assign.push(k); await saveShared('shared'); updateCloudCards(); renderHeaderChips(); },
+  ccopy: async el => { const v = Cloud.url(el.dataset.t); try { await navigator.clipboard.writeText(v); toast('URL copied'); } catch (e) { const i = el.parentNode.querySelector('input'); i.select(); toast('Select and copy the URL'); } },
+  ctest: async el => { const cp = Cloud.printers().find(p => p.token === el.dataset.t); if (!cp) return; await Cloud.enqueue(cp, [{t: 'text', s: 'TEST PRINT', a: 'c', b: true, w: 2, h: 2}, {t: 'text', s: 'Golden Star POS ' + APP_VERSION, a: 'c'}, {t: 'text', s: 'Network printer: ' + cp.name, a: 'c'}, {t: 'text', s: fmtDT(Date.now()), a: 'c'}, {t: 'line'}, {t: 'text', s: '1234567890'.repeat(5).slice(0, 48)}, {t: 'text', s: 'Normal text'}, {t: 'text', s: 'Bold text', b: true}, {t: 'text', s: 'Tall text', h: 2, b: true}, {t: 'text', s: 'BIG', w: 2, h: 2, b: true}, {t: 'cols', l: 'Left', r: 'Right $9.99'}, {t: 'text', s: 'If this prints, the network printer works.', a: 'c'}], 'Test'); toast('Test page sent - prints within a few seconds'); },
+  stadd: async () => { const n = prompt('New station name (e.g. Steamer, Packing)'); if (!n || !n.trim()) return; S.shared.stations.push({id: 'st' + uid().slice(-5), name: n.trim(), short: n.trim().toUpperCase().slice(0, 12)}); await saveShared('shared'); renderSettings(); },
+  stdel: async el => { const x = S.shared.stations[+el.dataset.i]; if (!(await confirmBox('Delete station ' + esc(x.name) + '? Items cooked there will no longer print a ' + esc(x.name) + ' ticket.', 'Delete', true))) return; S.shared.stations.splice(+el.dataset.i, 1); await saveShared('shared'); renderSettings(); },
+  pconnect: el => connectPrinter(el.dataset.slot),
+  pdisc: el => Printing[el.dataset.slot].disconnect(),
+  pforget: async el => { if (await confirmBox('Remove printer ' + el.dataset.slot + '?', 'Remove')) Printing[el.dataset.slot].forget(); },
+  ptest: el => { const sl = el.dataset.slot; Printing[sl].print(opsToEscPos(testOps(sl), (S.local.printers[sl] || {}).cols || 48), 'Test'); toast('Test page sent'); },
+  pinfo: el => showCompat(el.dataset.slot, true)
+};
+document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el) return; const fn = ACT[el.dataset.act]; if (fn) { e.preventDefault(); fn(el, e); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && modalStack.length) closeModal(); });
+
+/* ================= WAKE LOCK / LIFECYCLE ================= */
+let wakeLock = null;
+async function keepAwake() {
+  try { if (S.local.keepAwake && 'wakeLock' in navigator && document.visibilityState === 'visible') { if (!wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); } } else if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); Sync.kick(); SLOTS.forEach(sl => { const p = Printing[sl]; if (p.device && !p.char && !p.manual) p.reconnect(); }); } });
+window.addEventListener('online', () => Sync.kick());
+
+/* ================= BOOT ================= */
+async function loadRecent() {
+  OM.clear(); CUST.clear();
+  const recent = await DB.ordersBetween(addDays(today(), -1), today()); recent.forEach(o => OM.set(o.id, o));
+  const all = await DB.ordersBetween(addDays(today(), -180), today()); all.forEach(indexCustomer);
+}
+function renderBanner() {
+  const msgs = [];
+  const hasBle = SLOTS.some(sl => S.local.printers[sl]);
+  if (hasBle && !window.isSecureContext) msgs.push('Open this page over https:// for Bluetooth printing.');
+  else if (hasBle && !navigator.bluetooth) msgs.push('This browser cannot use Bluetooth printers. Use Chrome (Android) or Bluefy (iPhone/iPad).');
+  const L = S.local; if (OM.size && (!L.lastBackup || Date.now() - L.lastBackup > 7 * 86400e3) && !Sync.enabled()) msgs.push('No backup in the last 7 days - Settings → Backup.');
+  $('#banner').innerHTML = msgs.map(m => '<div class="banner">' + esc(m) + '</div>').join('');
+}
+let dayWatch = today();
+// Upgrades data saved by older versions (v1.0 had no stations and only 2 printer slots).
+async function migrate() {
+  if (!S.shared.cloudPrinters) { S.shared.cloudPrinters = []; }
+  if (!S.shared.stations) {
+    S.shared.stations = defaultStations();
+    const g = S.mods.find(x => x.id === 'cook'); const gr = g && g.options.find(o => o.name === 'Grilled'); if (gr && !('station' in gr)) { gr.station = 'griller'; await saveShared('mods'); }
+    await saveShared('shared');
+  }
+  let pc = false; S.products.forEach(p => { if (!Array.isArray(p.stations)) { p.stations = (/burger/i.test(p.name) && /fish/i.test(p.name)) ? ['fryer', 'griller'] : (CAT_STATION[(p.cat || '').toLowerCase()] || []).slice(); pc = true; } });
+  if (pc) await saveShared('products');
+  const L = S.local; SLOTS.forEach(sl => { if (!(sl in L.printers)) L.printers[sl] = null; });
+  if (L.route) {
+    L.assign = {A: [], B: [], C: [], D: []};
+    L.assign[L.route.receipt].push('receipt');
+    stations().forEach(x => L.assign[L.route.kitchen].push(x.id));
+    delete L.route; await saveLocal();
+  }
+  SLOTS.forEach(sl => { if (!L.assign[sl]) L.assign[sl] = []; });
+}
+async function boot() {
+  await DB.open();
+  const m = defaultMenu();
+  S.shared = (await DB.get('shared')) || defaultShared();
+  S.products = (await DB.get('products')) || m.products;
+  S.cats = (await DB.get('cats')) || m.cats;
+  S.mods = (await DB.get('mods')) || m.mods;
+  S.local = Object.assign(defaultLocal(), (await DB.get('local')) || {});
+  S.local.sync = Object.assign(defaultLocal().sync, S.local.sync || {});
+  CLOUDQ = (await DB.get('cloudq')) || []; DIRTY = new Set((await DB.get('dirty')) || []); KVDIRTY = new Set((await DB.get('kvdirty')) || []);
+  if (!(await DB.get('products'))) { for (const k of ['shared', 'products', 'cats', 'mods']) await DB.set(k, S[k]); }
+  await migrate();
+  await loadRecent();
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  SLOTS.forEach(sl => { if (S.local.printers[sl]) Printing[sl].status = 'off'; });
+  renderHeaderChips(); renderBanner();
+  go(S.local.role === 'kitchen' ? 'kitchen' : 'sell');
+  Printing.restore(); Sync.start(); keepAwake();
+  setInterval(async () => { if (today() !== dayWatch) { dayWatch = today(); await loadRecent(); renderBadges(); if (VIEW === 'kitchen') renderKitchen(); } }, 60000);
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+boot().catch(e => { document.body.innerHTML = '<div class="pad"><h2>Could not start</h2><p>' + esc(e.message) + '</p></div>'; });
+</script>
+</body>
+</html>
