@@ -168,7 +168,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 <div id="toast"></div>
 <script>
 'use strict';
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.3.1';
 const SLOTS = ['A', 'B', 'C', 'D'];
 
 /* ================= UTILITIES ================= */
@@ -302,14 +302,15 @@ function resolveComp(l) {
   for (const c of p.components) {
     const g = c.g ? modGroup(c.g) : null, m = c.g ? l.mods.find(x => x.g === c.g) : null;
     const opt = g && m ? g.options.find(o => o.name === m.name) : null;
-    const name = c.pick ? (m ? m.name : c.name) : c.name + (m ? ' - ' + m.name : '');
+    const tm = c.tg ? l.mods.find(x => x.g === c.tg) : null, base = tm ? tm.name : c.name;
+    const name = c.pick ? (m ? m.name : base) : base + (m ? ' - ' + m.name : '');
     const st = opt && opt.station ? [opt.station] : (c.st || []).slice();
     const ex = out.find(x => x.name === name && x.st.join() === st.join());
     if (ex) ex.qty += c.qty; else out.push({qty: c.qty, name, st});
   }
   return out;
 }
-const compGroups = l => { const p = prod(l.pid); return [...new Set(((p && p.components) || []).map(c => c.g).filter(Boolean))]; };
+const compGroups = l => { const p = prod(l.pid); return [...new Set(((p && p.components) || []).flatMap(c => [c.g, c.tg]).filter(Boolean))]; };
 const itemComp = i => i.comp || resolveComp(i);
 const itemMods = i => { const cg = i.cg || compGroups(i); return i.mods.filter(m => !cg.includes(m.g)); };
 const stTag = st => st.filter(id => stationById(id)).length ? ' [' + st.filter(id => stationById(id)).map(stShort).join('/') + ']' : '';
@@ -760,7 +761,7 @@ const Sync = {
   base() { return this.cfg.url.replace(/\/+$/, ''); },
   async auth(email, password) {
     const r = await fetch(this.base() + '/auth/v1/token?grant_type=password', {method: 'POST', headers: {apikey: this.cfg.anon, 'Content-Type': 'application/json'}, body: JSON.stringify({email, password})});
-    const j = await r.json().catch(() => ({}));
+    let j = {}; try { j = JSON.parse(await r.text() || '{}'); } catch (e) {}
     if (!r.ok) throw new Error(j.error_description || j.msg || j.message || ('Sign-in failed (' + r.status + ')'));
     this.setTokens(j); this.cfg.email = email; await saveLocal();
   },
@@ -768,15 +769,17 @@ const Sync = {
   async token() {
     if (this.cfg.access && Date.now() < this.cfg.exp - 60000) return this.cfg.access;
     const r = await fetch(this.base() + '/auth/v1/token?grant_type=refresh_token', {method: 'POST', headers: {apikey: this.cfg.anon, 'Content-Type': 'application/json'}, body: JSON.stringify({refresh_token: this.cfg.refresh})});
-    const j = await r.json().catch(() => ({}));
+    let j = {}; try { j = JSON.parse(await r.text() || '{}'); } catch (e) {}
     if (!r.ok) { if (r.status === 400 || r.status === 401) { this.cfg.refresh = ''; await saveLocal(); } throw new Error('Session expired - sign in again in Settings'); }
     this.setTokens(j); await saveLocal(); return this.cfg.access;
   },
   async req(path, opts = {}) {
     const tok = await this.token();
     const r = await fetch(this.base() + '/rest/v1/' + path, Object.assign({}, opts, {headers: Object.assign({apikey: this.cfg.anon, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json'}, opts.headers || {})}));
-    if (!r.ok) { const t = await r.text(); throw new Error('Sync ' + r.status + ': ' + t.slice(0, 160)); }
-    return r.status === 204 || r.status === 201 ? null : r.json();
+    const t = await r.text();
+    if (!r.ok) throw new Error('Sync ' + r.status + ': ' + t.slice(0, 160));
+    if (!t.trim()) return null; // writes can come back empty (200/201/204) - Safari can't parse an empty body
+    try { return JSON.parse(t); } catch (e) { throw new Error('Unexpected reply from database: ' + t.slice(0, 80)); }
   },
   start() { clearInterval(this.timer); if (!this.enabled()) { this.setStatus('off'); return; } this.timer = setInterval(() => this.tick(), 3000); this.tick(); },
   kick() { if (this.enabled()) setTimeout(() => this.tick(), 50); },
@@ -987,7 +990,7 @@ function lineHtml(l) {
   const p = prod(l.pid); let opts = '';
   const singles = p ? (p.mods || []).map(modGroup).filter(g => g && !g.multi) : [];
   if (singles.length > 2) {
-    const fam = {}; singles.forEach(g => { const m = l.mods.find(x => x.g === g.id); if (!m) return; const f = g.name.replace(/\s*\d+$/, ''); (fam[f] = fam[f] || {})[m.name] = (fam[f][m.name] || 0) + 1; });
+    const fam = {}; singles.forEach(g => { const m = l.mods.find(x => x.g === g.id); if (!m) return; const f = g.name.replace(/\s*\d+/, ''); (fam[f] = fam[f] || {})[m.name] = (fam[f][m.name] || 0) + 1; });
     opts = '<button class="opt on" data-act="lmore" data-l="' + l.id + '">✎ ' + esc(Object.entries(fam).map(([f, v]) => f + ': ' + Object.entries(v).map(([n, k]) => (k > 1 ? k + ' ' : '') + n).join(', ')).join(' · ')) + '</button>';
   } else if (p) (p.mods || []).forEach(gid => {
     const g = modGroup(gid); if (!g || g.multi) return;
@@ -1310,9 +1313,10 @@ function editProduct(pid) {
   let comps = JSON.parse(JSON.stringify(p.components || []));
   const stOpts = sel => '<option value="">No station</option>' + stations().map(x => '<option value="' + x.id + '" ' + (sel === x.id ? 'selected' : '') + '>' + esc(x.name) + '</option>').join('');
   const gOpts = sel => '<option value="">No choice</option>' + S.mods.filter(g => !g.multi).map(g => '<option value="' + g.id + '" ' + (sel === g.id ? 'selected' : '') + '>Choice: ' + esc(g.name) + '</option>').join('');
-  const readComps = () => { comps = [...s.querySelectorAll('.pcrow')].map(r => ({qty: Math.max(1, parseInt(r.querySelector('.pcq').value) || 1), name: r.querySelector('.pcn').value.trim(), st: r.querySelector('.pcs').value ? [r.querySelector('.pcs').value] : [], g: r.querySelector('.pcg').value || undefined, pick: r.querySelector('.pcp').checked || undefined})); };
+  const tOpts = sel => '<option value="">Type: fixed</option>' + S.mods.filter(g => !g.multi).map(g => '<option value="' + g.id + '" ' + (sel === g.id ? 'selected' : '') + '>Type: ' + esc(g.name) + '</option>').join('');
+  const readComps = () => { comps = [...s.querySelectorAll('.pcrow')].map(r => ({qty: Math.max(1, parseInt(r.querySelector('.pcq').value) || 1), name: r.querySelector('.pcn').value.trim(), st: r.querySelector('.pcs').value ? [r.querySelector('.pcs').value] : [], tg: r.querySelector('.pct').value || undefined, g: r.querySelector('.pcg').value || undefined, pick: r.querySelector('.pcp').checked || undefined})); };
   const drawComps = () => {
-    s.querySelector('#pcomp').innerHTML = comps.map((c, i) => '<div class="row pcrow" style="margin-bottom:6px;flex-wrap:nowrap;gap:5px"><input class="pcq" inputmode="numeric" value="' + c.qty + '" style="max-width:56px;padding:6px"><input class="pcn" value="' + esc(c.name) + '" placeholder="e.g. Flake" style="padding:6px"><select class="pcs" style="max-width:120px;padding:6px">' + stOpts((c.st || [])[0]) + '</select><select class="pcg" style="max-width:150px;padding:6px">' + gOpts(c.g) + '</select><label class="small" style="margin:0;white-space:nowrap" title="Use the chosen option as the name"><input type="checkbox" class="pcp" style="width:18px;height:18px;min-height:0" ' + (c.pick ? 'checked' : '') + '> name=choice</label><button class="btn sm" data-pcrm="' + i + '">✕</button></div>').join('') || '<p class="small mute">Not a pack.</p>';
+    s.querySelector('#pcomp').innerHTML = comps.map((c, i) => '<div class="row pcrow" style="margin-bottom:6px;flex-wrap:nowrap;gap:5px"><input class="pcq" inputmode="numeric" value="' + c.qty + '" style="max-width:56px;padding:6px"><input class="pcn" value="' + esc(c.name) + '" placeholder="e.g. Flake" style="padding:6px"><select class="pcs" style="max-width:120px;padding:6px">' + stOpts((c.st || [])[0]) + '</select><select class="pct" style="max-width:140px;padding:6px" title="Customer picks which one (e.g. fish type)">' + tOpts(c.tg) + '</select><select class="pcg" style="max-width:150px;padding:6px" title="Cooking choice - can move this part to another station">' + gOpts(c.g) + '</select><label class="small" style="margin:0;white-space:nowrap" title="Use the chosen option as the name"><input type="checkbox" class="pcp" style="width:18px;height:18px;min-height:0" ' + (c.pick ? 'checked' : '') + '> name=choice</label><button class="btn sm" data-pcrm="' + i + '">✕</button></div>').join('') || '<p class="small mute">Not a pack.</p>';
     s.querySelectorAll('[data-pcrm]').forEach(b => b.onclick = () => { readComps(); comps.splice(+b.dataset.pcrm, 1); drawComps(); });
   };
   drawComps();
@@ -1323,8 +1327,8 @@ function editProduct(pid) {
     p.cat = s.querySelector('#pc').value.trim() || 'Menu'; p.price = toCents(s.querySelector('#pp').value) || 0;
     p.prices = {}; s.querySelectorAll('[data-chp]').forEach(i => { const v = toCents(i.value); if (v != null && i.value.trim() !== '') p.prices[i.dataset.chp] = v; });
     p.mods = [...s.querySelectorAll('[data-mg]:checked')].map(i => i.dataset.mg); p.stations = [...s.querySelectorAll('[data-pst]:checked')].map(i => i.dataset.pst); const mx = s.querySelector('#pmix'); p.mix = !!(mx && mx.checked);
-    readComps(); p.components = comps.filter(c => c.name || c.pick).map(c => { const o = {qty: c.qty, name: c.name, st: c.st}; if (c.g) o.g = c.g; if (c.pick) o.pick = true; return o; });
-    p.components.forEach(c => { if (c.g && !p.mods.includes(c.g)) p.mods.push(c.g); });
+    readComps(); p.components = comps.filter(c => c.name || c.pick || c.tg).map(c => { const o = {qty: c.qty, name: c.name, st: c.st}; if (c.tg) o.tg = c.tg; if (c.g) o.g = c.g; if (c.pick) o.pick = true; return o; });
+    p.components.forEach(c => { [c.tg, c.g].forEach(x => { if (x && !p.mods.includes(x)) p.mods.push(x); }); });
     if (!p.components.length) delete p.components;
     p.gst = s.querySelector('#pg').checked; p.active = s.querySelector('#pa').checked;
     const i = S.products.findIndex(x => x.id === p.id); if (i >= 0) S.products[i] = p; else S.products.push(p);
